@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Семинар 5 по главе 6 Пальчунова. Сравнение мощностей, теоремы Кантора и Кантора — Бернштейна, парадоксы множеств. Задачи и домашнее с решениями.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Мощность множества">
+<meta property="og:description" content="Семинар 5 по главе 6 Пальчунова. Сравнение мощностей, теоремы Кантора и Кантора — Бернштейна, парадоксы множеств. Задачи и домашнее с решениями.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<title>Мощность множества</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* reset equivalent to the artifact host skeleton */
+:root{
+  color-scheme:light dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+:root{
+  --paper:#F1F2F7;
+  --surface:#FFFFFF;
+  --surface-2:#F7F7FB;
+  --ink:#181A26;
+  --ink-2:#4B4F66;
+  --ink-3:#7B7F98;
+  --rule:#D8DAE6;
+  --rule-2:#E9EAF2;
+  --accent:#4A3FB5;
+  --accent-soft:#E8E6F8;
+  --on-accent:#FFFFFF;
+  --board:#1A2A23;
+  --board-2:#243A30;
+  --board-edge:#0E1713;
+  --chalk:#E9F0EA;
+  --chalk-2:#9FB8A8;
+  --chalk-3:#6E8878;
+  --true:#0E7551;
+  --false:#AE3644;
+  --shade:rgba(74,63,181,.16);
+  --shade-2:rgba(74,63,181,.30);
+  --warn:#8A5A12;
+  --warn-soft:#FBF2DF;
+  --shadow:0 1px 2px rgba(24,26,38,.05), 0 8px 24px -12px rgba(24,26,38,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121320;
+    --surface:#1A1B2A;
+    --surface-2:#202133;
+    --ink:#E9EAF3;
+    --ink-2:#AFB3C8;
+    --ink-3:#7E8299;
+    --rule:#2E3145;
+    --rule-2:#262838;
+    --accent:#A79CFF;
+    --accent-soft:#272444;
+    --on-accent:#14152A;
+    --board:#0D1712;
+    --board-2:#17251E;
+    --board-edge:#060B08;
+    --chalk:#E9F0EA;
+    --chalk-2:#93AC9C;
+    --chalk-3:#63796C;
+    --true:#43C495;
+    --false:#F2848F;
+    --shade:rgba(167,156,255,.18);
+    --shade-2:rgba(167,156,255,.34);
+    --warn:#E0B463;
+    --warn-soft:#2A2314;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121320;
+  --surface:#1A1B2A;
+  --surface-2:#202133;
+  --ink:#E9EAF3;
+  --ink-2:#AFB3C8;
+  --ink-3:#7E8299;
+  --rule:#2E3145;
+  --rule-2:#262838;
+  --accent:#A79CFF;
+  --accent-soft:#272444;
+  --on-accent:#14152A;
+  --board:#0D1712;
+  --board-2:#17251E;
+  --board-edge:#060B08;
+  --chalk:#E9F0EA;
+  --chalk-2:#93AC9C;
+  --chalk-3:#63796C;
+  --true:#43C495;
+  --false:#F2848F;
+  --shade:rgba(167,156,255,.18);
+  --shade-2:rgba(167,156,255,.34);
+  --warn:#E0B463;
+  --warn-soft:#2A2314;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Golos Text","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding-inline:20px;padding-block:0 72px}
+
+/* ---------- header ---------- */
+.masthead{padding-block:40px 24px;border-bottom:2px solid var(--ink);margin-bottom:0}
+.eyebrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin:0 0 14px;
+}
+h1{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(30px,6.2vw,46px);line-height:1.08;letter-spacing:-.015em;
+  margin:0 0 14px;text-wrap:balance;
+}
+.sub{font-size:17px;color:var(--ink-2);margin:0 0 20px;max-width:60ch}
+.meta{
+  display:flex;flex-wrap:wrap;gap:8px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;
+}
+.meta span{
+  border:1px solid var(--rule);border-radius:2px;padding:4px 9px;
+  color:var(--ink-2);background:var(--surface);
+}
+
+/* ---------- control bar ---------- */
+.bar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:var(--paper);border-bottom:1px solid var(--rule);
+  margin-inline:-20px;padding:10px 20px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.clock{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--ink);min-width:66px;
+}
+.clock small{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+button{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-radius:3px;
+  padding:7px 13px;cursor:pointer;transition:background .12s,border-color .12s;
+}
+button:hover{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bar .spacer{flex:1}
+.now{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--accent);font-weight:500;
+}
+
+/* ---------- timeline rail ---------- */
+.rail{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:3px;
+  margin:0 -20px 0;padding:0 20px 14px;
+  border-bottom:1px solid var(--rule);
+}
+.rail a{
+  display:block;text-decoration:none;color:var(--ink-3);
+  border-top:3px solid var(--rule);padding-top:7px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;
+  line-height:1.3;transition:color .15s,border-color .15s;
+}
+.rail a b{display:block;font-size:11px;color:var(--ink-2);font-weight:700}
+.rail a:hover{color:var(--accent)}
+.rail a.live{border-top-color:var(--accent);color:var(--accent)}
+.rail a.live b{color:var(--accent)}
+.rail a.done{border-top-color:var(--ink-3)}
+
+/* ---------- blocks ---------- */
+.block{padding-block:40px;border-bottom:1px solid var(--rule-2);scroll-margin-top:96px}
+.block-head{margin-bottom:22px}
+.mins{
+  display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;font-weight:700;letter-spacing:.06em;
+  background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:2px;
+  margin-bottom:11px;font-variant-numeric:tabular-nums;
+}
+h2{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(21px,3.6vw,27px);line-height:1.2;letter-spacing:-.01em;
+  margin:0 0 8px;text-wrap:balance;
+}
+h3{
+  font-family:"Bitter",Georgia,serif;font-weight:600;font-size:17px;
+  margin:30px 0 10px;line-height:1.3;
+}
+.goal{margin:0;color:var(--ink-2);font-size:15px;max-width:62ch}
+p{margin:0 0 13px;max-width:66ch}
+.block > *:last-child{margin-bottom:0}
+
+/* ---------- board panel ---------- */
+.board{
+  background:var(--board);
+  border:1px solid var(--board-edge);
+  border-radius:3px;
+  margin:20px 0;
+  position:relative;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.board::before{
+  content:attr(data-tag);
+  position:absolute;top:0;left:0;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--board);background:var(--chalk-2);
+  padding:3px 9px;border-radius:0 0 3px 0;
+}
+.board pre{
+  margin:0;padding:34px 18px 20px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13.5px;line-height:1.72;color:var(--chalk);
+  white-space:pre;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.board pre .dim{color:var(--chalk-3)}
+.board pre .hi{color:#FFD98A;font-weight:700}
+.board pre .rule{color:var(--chalk-2)}
+
+/* ---------- speech ---------- */
+.say{
+  border-left:3px solid var(--accent);
+  padding:2px 0 2px 16px;margin:18px 0;
+}
+.say::before{
+  content:"говорим";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-bottom:7px;
+}
+.say p{margin:0 0 9px}
+.say p:last-child{margin-bottom:0}
+.line{font-style:italic;color:var(--ink)}
+.line::before{content:"« ";color:var(--ink-3);font-style:normal}
+.line::after{content:" »";color:var(--ink-3);font-style:normal}
+
+/* ---------- key frame ---------- */
+.key{
+  border:2px solid var(--ink);border-radius:3px;
+  background:var(--surface);
+  padding:16px 18px;margin:20px 0;
+}
+.key .tag{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);display:block;margin-bottom:8px;
+}
+.key p{margin:0 0 8px;font-size:16px}
+.key p:last-child{margin-bottom:0}
+.key strong{font-weight:600}
+
+/* ---------- note ---------- */
+.note{
+  background:var(--warn-soft);border-left:3px solid var(--warn);
+  padding:13px 16px;margin:18px 0;font-size:14.5px;color:var(--ink);
+}
+.note b{color:var(--warn)}
+.note p{margin:0 0 8px}
+.note p:last-child{margin-bottom:0}
+
+/* ---------- exercises ---------- */
+.ex{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:18px;margin:22px 0;box-shadow:var(--shadow);
+}
+.ex-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.ex-no{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--accent);
+  border:1px solid var(--accent);border-radius:2px;padding:2px 7px;white-space:nowrap;
+}
+.ex-title{font-family:"Bitter",Georgia,serif;font-weight:600;font-size:16.5px;line-height:1.3}
+.ex-how{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  color:var(--ink-3);letter-spacing:.04em;
+}
+.ans{
+  border-top:1px dashed var(--rule);margin-top:14px;padding-top:13px;
+}
+.ans::before{
+  content:"разбор";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ans p{margin:0 0 9px}
+.ans p:last-child{margin-bottom:0}
+.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;background:var(--surface-2);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.fb{
+  display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;
+  background:var(--surface-2);border-left:2px solid var(--rule);
+  padding:10px 13px;margin:10px 0;overflow-x:auto;line-height:1.7;white-space:pre;
+}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+table{
+  border-collapse:collapse;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13px;font-variant-numeric:tabular-nums;background:var(--surface);
+  min-width:min(100%,340px);
+}
+th,td{border:1px solid var(--rule);padding:5px 11px;text-align:center;white-space:nowrap}
+th{background:var(--surface-2);font-weight:700;color:var(--ink-2);font-size:12px}
+td.lft,th.lft{text-align:left}
+.vi{color:var(--true);font-weight:700}
+.vl{color:var(--false);font-weight:700}
+.res{background:var(--accent-soft)}
+tr.out td{opacity:.42}
+
+/* ---------- venn ---------- */
+.venns{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.venn-item{flex:1 1 140px;min-width:132px}
+.venn{display:block;width:100%;max-width:100%;height:auto}
+.venn-cap{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--ink-2);text-align:center;margin-top:5px;
+}
+
+
+/* ---------- symbol hints ---------- */
+.sym{
+  margin-top:15px;padding-top:12px;border-top:1px solid var(--rule-2);
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+}
+.sym-lab{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);width:100%;margin-bottom:3px;
+}
+.sym-i{
+  display:inline-flex;align-items:baseline;gap:7px;
+  background:var(--surface-2);border:1px solid var(--rule-2);border-radius:2px;
+  padding:3px 9px;font-size:12.5px;color:var(--ink-2);line-height:1.5;
+}
+.sym-i b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;color:var(--accent);font-weight:700}
+
+/* ---------- glossary ---------- */
+.gl-sec{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:22px 20px;margin:26px 0 0;box-shadow:var(--shadow);
+}
+table.gl{width:100%;min-width:0;font-family:"Golos Text","Segoe UI",system-ui,sans-serif;font-size:14px}
+table.gl th,table.gl td{text-align:left;white-space:normal;padding:7px 11px;vertical-align:top}
+table.gl th{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+table.gl td.s{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px;
+  color:var(--accent);font-weight:700;white-space:nowrap;text-align:center;
+}
+table.gl td.n{font-weight:600;white-space:nowrap}
+.vs{display:grid;gap:12px;margin:18px 0}
+.vs-row{background:var(--surface-2);border-left:3px solid var(--accent);padding:13px 16px}
+.vs-pair{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;font-weight:700;
+  color:var(--accent);margin-bottom:5px;
+}
+.vs-row p{margin:0;font-size:14.5px;max-width:none}
+.btnlink{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);text-decoration:none;
+  border:1px solid var(--rule);border-radius:3px;padding:7px 13px;
+  transition:background .12s,border-color .12s;
+}
+.btnlink:hover{background:var(--accent-soft);border-color:var(--accent)}
+.btnlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- misc lists ---------- */
+ul,ol{margin:0 0 13px;padding-left:22px;max-width:66ch}
+li{margin-bottom:6px}
+ul.tight li,ol.tight li{margin-bottom:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lvl{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-3);
+  border-bottom:1px solid var(--rule);padding-bottom:6px;margin:30px 0 4px;
+}
+.final{
+  background:var(--surface);border:2px solid var(--ink);border-radius:3px;
+  padding:22px;margin:26px 0;
+}
+.final ol{counter-reset:fin;list-style:none;padding-left:0;max-width:none}
+.final ol li{
+  counter-increment:fin;position:relative;padding-left:34px;margin-bottom:11px;
+}
+.final ol li::before{
+  content:counter(fin);position:absolute;left:0;top:1px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  color:var(--paper);background:var(--ink);
+  width:21px;height:21px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+footer{
+  padding-block:30px;color:var(--ink-3);font-size:13px;
+  border-top:1px solid var(--rule);
+}
+
+@media (max-width:560px){
+  .rail{grid-template-columns:repeat(4,1fr);gap:6px 4px}
+  .cols{grid-template-columns:1fr}
+  .board pre{font-size:12px;padding:32px 14px 16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html{scroll-behavior:smooth}
+
+@media print{
+  .bar,.rail,footer{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .board{background:#fff;border:1.5pt solid #000}
+  .board pre{color:#000}
+  .board pre .dim{color:#555}
+  .board pre .hi{color:#000;font-weight:700;text-decoration:underline}
+  .board pre .rule{color:#555}
+  .board::before{color:#000;background:#ddd}
+  .block{break-inside:auto;page-break-inside:auto}
+  .ex,.key,.note,.gl-sec,.vs-row{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .sym{border-top:1px solid #bbb}
+  .sym-i{border:1px solid #bbb;background:#f4f4f4}
+  .ans{display:block!important}
+  h2{break-after:avoid}
+}
+
+.seminars{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.seminars a[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.bar .now{min-width:0}
+.block .f{white-space:normal;overflow-wrap:anywhere}
+.sym-i{max-width:100%;overflow-wrap:anywhere}
+table.gl td.n{white-space:normal}
+.tw table{width:100%;min-width:0}
+.tw th,.tw td{white-space:normal;vertical-align:top;text-align:left}
+.gl-sec summary{cursor:pointer;font-family:"Bitter",Georgia,serif;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink)}
+.gl-sec summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.gl-sec[open] summary{margin-bottom:14px}
+@media(max-width:560px){
+  .block{scroll-margin-top:205px}
+  .bar{gap:7px}
+  .now{width:100%;order:2}
+  .gl-sec{padding:16px 10px}
+  table.gl th,table.gl td{padding:6px 7px}
+}
+@media print{.seminars{display:none!important}}
+
+.order-figure{max-width:400px;margin:20px 0;padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:3px}
+.order-figure svg{display:block;width:100%;height:auto}
+.order-figure figcaption{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+table.properties{font-size:12px}
+table.properties th,table.properties td{padding:5px 6px}
+
+.over{text-decoration:overline;text-decoration-thickness:1px}
+.block details{margin:18px 0}
+.block details > summary{cursor:pointer;font-weight:600;line-height:1.5}
+.block details > p:first-of-type{margin-top:12px}
+.f{white-space:normal;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table.truth{font-size:12px;min-width:0;width:100%}
+table.truth th,table.truth td{padding:7px 6px}
+@media(max-width:600px){table.truth th,table.truth td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+<nav class="seminars" aria-label="Семинары курса">
+<a class="btnlink" href="./">1. Множества и высказывания</a>
+<a class="btnlink" href="seminar-2.html">2. Логика предикатов</a>
+<a class="btnlink" href="seminar-3.html">3. Отношения и функции</a>
+<a class="btnlink" href="seminar-4.html">4. Булевы алгебры</a>
+<a class="btnlink" href="seminar-5.html" aria-current="page">5. Мощность множества</a>
+</nav>
+<p class="eyebrow">Семинар 5 · Математическая логика и теория алгоритмов</p>
+<h1>Мощность множества</h1>
+<p class="sub">Как сравнить наборы, если их нельзя пересчитать до конца? Начнём с пар один к одному, потом посмотрим, почему одни бесконечные множества больше других.</p>
+<div class="meta"><span>90 минут</span><span>1 курс</span><span>Пальчунов, стр. 65–71</span><span>12 задач у доски + 4 в запасе</span></div>
+<p style="margin:14px 0 0"><a class="btnlink" href="#homework">Домашнее с ответами</a></p>
+</header>
+<div class="bar">
+<div class="clock"><span id="t">00:00</span><small id="tstate">пара не начата</small></div>
+<button id="go">Старт</button><button id="rs">Сброс</button>
+<a class="btnlink" href="#slovar">Шпаргалка знаков</a><button id="theme">Тема</button><div class="spacer"></div>
+<span class="now" id="now" aria-live="polite"></span><button id="ans" aria-pressed="false">Скрыть разборы</button>
+</div>
+<nav class="rail" id="rail" aria-label="План пары">
+<a href="#b0" data-start="0" data-end="8"><b>0-8</b>пары</a>
+<a href="#b1" data-start="8" data-end="23"><b>8-23</b>стрелки</a>
+<a href="#b2" data-start="23" data-end="37"><b>23-37</b>мощности</a>
+<a href="#b3" data-start="37" data-end="50"><b>37-50</b>две инъекции</a>
+<a href="#b4" data-start="50" data-end="62"><b>50-62</b>бесконечность</a>
+<a href="#b5" data-start="62" data-end="77"><b>62-77</b>теорема Кантора</a>
+<a href="#b6" data-start="77" data-end="87"><b>77-87</b>парадоксы</a>
+<a href="#b7" data-start="87" data-end="90"><b>87-90</b>итог</a>
+</nav>
+<div class="note"><p><b>Как вести пару:</b> сначала покажите условие и дайте время на попытку, потом откройте разбор. Для каждой функции спрашивайте отдельно, слились ли две стрелки и остались ли свободные выходы. Перед разбором упражнения 10 нарисуйте таблицу на доске и заполните первую строку вместе с группой.</p><p><b>Если времени мало:</b> в упражнении 6 проверьте две инъекции и примените теорему; явную биекцию оставьте для сверки после пары. Закрытое доказательство и резервные задачи в 90 минут не входят.</p></div>
+<!-- =================== b0 =================== -->
+<section class="block" id="b0">
+<div class="block-head"><span class="mins">0–8 мин</span><h2>1. Пары один к одному</h2></div>
+<p>В гардеробе каждой куртке выдали свой номерок. Если номерки не повторяются и все номерки из набора выданы, курток столько же, сколько номерков в наборе. Пересчитывать их по отдельности не нужно: достаточно проверить пары.</p>
+<p>Пусть <span class="f">f: A → B</span> задаёт по одной стрелке от каждого элемента A к элементу B. Стрелки образуют <b>биекцию</b>, если выполняются два условия: разные элементы A ведут к разным элементам B, а каждый элемент B получает стрелку. В методичке такое отображение называется взаимно однозначным (определение 6.1).</p>
+<p>Если есть биекция между A и B, множества <b>равномощны</b>. Пишем <span class="f">‖A‖ = ‖B‖</span>: двойные черты обозначают мощность, то есть размер множества. У конечных множеств мощность равна числу элементов. Для бесконечных мы тоже будем сравнивать мощности через пары, хотя закончить пересчёт уже нельзя.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 1</span><span class="ex-title">Кому какой шкафчик?</span><span class="ex-how">4 мин</span></div>
+<p>Участники <span class="f">A = {Аня, Борис, Вика}</span> получили шкафчики из набора <span class="f">B = {2,5,9}</span>: Аня получила 5, Борис 9, Вика 2. Получилась ли биекция? Как по номеру шкафчика узнать, кому он достался? Что можно сказать о мощностях A и B?</p>
+<div class="ans">
+<p>У каждого участника один номер. Все номера разные: 5, 9 и 2. В наборе B не осталось номера без владельца. Значит, это биекция.</p>
+<p>Чтобы идти обратно, переворачиваем пары: 2 → Вика, 5 → Аня, 9 → Борис. Для каждого номера получаем ровно одно имя. Так действует <b>обратное отображение</b>.</p>
+<p>По парам видно, что <span class="f">‖A‖ = ‖B‖ = 3</span>. При этом A и B не равны: в одном множестве имена, в другом номера. Равенство мощностей говорит, что элементов поровну.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>f: A → B</b> каждому элементу A сопоставлен элемент из B</span><span class="sym-i"><b>‖A‖ = ‖B‖</b> существует биекция между A и B</span></div>
+</div>
+</section>
+
+<!-- =================== b1 =================== -->
+<section class="block" id="b1">
+<div class="block-head"><span class="mins">8–23 мин</span><h2>2. Проверяем стрелки</h2></div>
+<div class="key"><p><b>Два разных вопроса.</b> Есть ли справа элемент, к которому пришли две стрелки? Если нет, отображение <b>инъективно</b>. Есть ли справа элемент, к которому не пришло ни одной стрелки? Если нет, отображение <b>сюръективно</b>, или «на». Биекция проходит обе проверки.</p></div>
+<div class="say"><p class="line">Рисуем все элементы справа, даже если к некоторым не ведёт ни одна стрелка. Две стрелки в одну точку мешают инъективности. Пустая точка мешает сюръективности.</p></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 2</span><span class="ex-title">Какая проверка пройдена?</span><span class="ex-how">5 мин</span></div>
+<p>Во всех случаях <span class="f">A = {1,2,3}</span>. Для каждого отображения ответьте на оба вопроса: инъективно ли оно и сюръективно ли оно?</p>
+<p><b>а)</b> B = {a,b,c}: 1 → a, 2 → b, 3 → c.<br>
+<b>б)</b> B = {a,b,c,d}: 1 → a, 2 → b, 3 → c.<br>
+<b>в)</b> B = {a,b}: 1 → a, 2 → a, 3 → b.<br>
+<b>г)</b> B = {a,b,c}: 1 → a, 2 → a, 3 → b.</p>
+<div class="ans">
+<p><b>а) Инъекция и сюръекция.</b> Стрелки заканчиваются в разных точках. Каждая из a, b, c получила по одной. Это биекция.</p>
+<p><b>б) Инъекция, но не сюръекция.</b> Стрелки остались разными, зато в правом множестве появилась точка d без стрелки. Проверка меняется из-за B, хотя само правило осталось прежним.</p>
+<p><b>в) Сюръекция, но не инъекция.</b> У a две стрелки, от 1 и 2. Однако и a, и b заняты, поэтому пропусков справа нет.</p>
+<p><b>г) Ни инъекция, ни сюръекция.</b> Снова 1 и 2 ведут в a, а в c не ведёт никто.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>инъекция</b> разные входы не склеиваются</span><span class="sym-i"><b>сюръекция</b> каждый элемент B достигнут</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 3</span><span class="ex-title">Две стрелки подряд</span><span class="ex-how">5 мин</span></div>
+<p>Есть отображения f: {1,2,3} → {a,b,c} по правилу 1 → b, 2 → c, 3 → a и g: {a,b,c} → {x,y,z} по правилу a → x, b → z, c → y. Укажите, куда попадает каждое число после двух шагов. Почему результат снова биекция?</p>
+<div class="ans">
+<div class="board" data-tag="маршруты от числа к букве"><pre>1 → b → z
+2 → c → y
+3 → a → x</pre></div>
+<p>Первый шаг даёт разные промежуточные буквы. Второй шаг отправляет эти буквы в разные конечные точки. Поэтому итоговая стрелка не склеивает числа. Все конечные точки x, y, z достигнуты: из любой такой точки можно пройти назад через промежуточную букву к числу.</p>
+<p>Это работает для любых двух биекций. Для инъективности идём вперёд от двух разных входов: каждый шаг сохраняет различие. Для сюръективности идём назад от выбранной конечной точки: у неё есть предшественник для g, а у того есть предшественник для f.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>f ∘ g</b> в этой методичке сначала f, затем g</span><span class="sym-i"><b>(f ∘ g)(a)</b> результат g(f(a))</span></div>
+</div>
+<p>Соединение двух шагов называют <b>композицией</b>. По принятому в пособии порядку <span class="f">(f ∘ g)(a) = g(f(a))</span>. Равномощность работает так же, как равенство размеров: A равномощно самому себе (оставляем каждый элемент на месте); пары между A и B можно развернуть; пары между A и B и между B и C можно соединить. Это рефлексивность, симметричность и транзитивность из предложения 6.4.</p>
+</section>
+
+<!-- =================== b2 =================== -->
+<section class="block" id="b2">
+<div class="block-head"><span class="mins">23–37 мин</span><h2>3. Сравниваем мощности</h2></div>
+<p>При сравнении размеров иногда достаточно разместить элементы одного множества среди элементов другого, оставив часть мест свободными. Запись <span class="f">‖A‖ ≤ ‖B‖</span> означает, что A равномощно некоторому подмножеству B. Это равносильно существованию инъекции <span class="f">A → B</span> (предложение 6.6).</p>
+<p>Почему? Если есть инъекция, оставим справа только точки, куда пришли стрелки. Это <b>образ</b> отображения, подмножество B. Между A и образом уже есть биекция: каждому элементу образа соответствует ровно один вход. И наоборот, биекция с некоторым подмножеством B даёт инъекцию в B: просто считаем значения элементами всего B.</p>
+<p>Обозначим <span class="f">N₀ = {0,1,2,…}</span> и <span class="f">N₊ = {1,2,3,…}</span>. Эти записи различают натуральные числа с нулём и без него.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 4</span><span class="ex-title">Один сдвиг, два множества справа</span><span class="ex-how">5 мин</span></div>
+<p>Правило <span class="f">s(n) = n+1</span> задано на N₀. Проверьте инъективность и сюръективность в двух случаях: справа указано N₀ или справа указано N₊. Равномощны ли N₀ и N₊?</p>
+<div class="ans">
+<p>Прибавление 1 сохраняет различие: если n+1 = m+1, то n = m. Это инъекция в обоих случаях.</p>
+<p>При <span class="f">s: N₀ → N₀</span> число 0 справа пропущено: наименьшее значение равно 1. Это не сюръекция.</p>
+<p>При <span class="f">s: N₀ → N₊</span> нуля справа нет. Для любого положительного целого k вход k−1 лежит в N₀ и переходит ровно в k. Значит, здесь получилась биекция и <span class="f">‖N₀‖ = ‖N₊‖</span>.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>N₊ ⊆ N₀</b> каждое положительное целое лежит в N₀</span><span class="sym-i"><b>N₊ ≠ N₀</b> нуль лежит только в N₀</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 5</span><span class="ex-title">Нечётных чисел тоже хватает</span><span class="ex-how">5 мин</span></div>
+<p>Пусть <span class="f">O = {1,3,5,7,…}</span> состоит из всех положительных нечётных чисел. Проверьте, что <span class="f">u: N₀ → O</span>, <span class="f">u(n) = 2n+1</span>, является биекцией. Куда переходит 5? Из какого входа получается 17?</p>
+<div class="ans">
+<p>Первые пары: 0 → 1, 1 → 3, 2 → 5, 3 → 7. При увеличении n на 1 результат увеличивается на 2. В частности, 5 → 11. Разные входы дают разные результаты: из 2n+1 = 2m+1 получаем n = m.</p>
+<p>Возьмём любое число k из O. Число k−1 чётно и неотрицательно, поэтому <span class="f">n = (k−1)/2</span> целое и лежит в N₀. После подстановки получаем u(n) = k. Для 17 вход равен (17−1)/2 = 8. Так находится вход для каждого нечётного числа из O.</p>
+<p>Отображение u является биекцией, значит, <span class="f">‖N₀‖ = ‖O‖</span>. Хотя O не содержит, например, число 2, отсутствие этого числа не мешает построить пары со всеми элементами N₀.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>k ∈ O</b> число k принадлежит O</span><span class="sym-i"><b>O ⊆ N₀</b> все числа из O лежат в N₀</span></div>
+</div>
+<div class="note"><p>Строгий знак <span class="f">‖A‖ &lt; ‖B‖</span> требует двух фактов: инъекция из A в B существует, а биекции между A и B нет. Если одна конкретная инъекция не попадает во все точки B, это ещё не исключает другую, удачную биекцию. Сдвиг в упражнении 4 уже даёт такой пример: N₀ с самим собой соединяется биекцией n ↦ n, хотя сдвиг n ↦ n+1 пропускает нуль.</p></div>
+</section>
+
+<!-- =================== b3 =================== -->
+<section class="block" id="b3">
+<div class="block-head"><span class="mins">37–50 мин</span><h2>4. Инъекции в обе стороны</h2></div>
+<p>Что делать, если удаётся сравнить множества в обоих направлениях, а готовых пар один к одному пока нет? <b>Теорема Кантора — Бернштейна</b> (6.8) говорит: если есть инъекция A → B и инъекция B → A, то между A и B существует биекция. Другими словами, из <span class="f">‖A‖ ≤ ‖B‖</span> и <span class="f">‖B‖ ≤ ‖A‖</span> следует <span class="f">‖A‖ = ‖B‖</span>. Ни одна из двух исходных инъекций не обязана быть сюръекцией.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 6</span><span class="ex-title">Числа и пары с меткой</span><span class="ex-how">8 мин</span></div>
+<p>Пусть <span class="f">A = N₀</span>, а <span class="f">B = N₀ × {0,1}</span> состоит из пар (n,i), где n неотрицательное целое и i равно 0 или 1. Даны <span class="f">f: A → B, f(n) = (n,0)</span> и <span class="f">g: B → A, g(n,i) = 2n+i+1</span>. Проверьте обе инъекции и покажите, что ни одна не является сюръекцией. Какой вывод даёт теорема? Проверьте отдельно, что <span class="f">h(n,i) = 2n+i</span> задаёт биекцию B → A.</p>
+<div class="ans">
+<p>В правиле f первое число пары сохраняется, поэтому разные n дают разные пары. До (0,1) добраться нельзя: вторая координата результата всегда равна 0.</p>
+<p>Для g возьмём результат m и вычтем 1. Получится <span class="f">m−1 = 2n+i</span>. При делении m−1 на 2 остаток даёт i, а целая часть частного даёт n. Например, если m = 6, то m−1 = 5 = 2 · 2 + 1, значит, входом была пара (2,1). Любой результат определяет не больше одной входной пары, поэтому g инъективно. При этом g не принимает значение 0.</p>
+<p>Две инъекции доказывают <span class="f">‖A‖ = ‖B‖</span> по теореме. Правило h даёт биекцию явно: при i = 0 выходят чётные числа, при i = 1 нечётные. Для любого m из A делим m на 2 с остатком. Частное n и остаток i дают единственную пару (n,i), для которой h(n,i) = m. Теперь и 0 достигается: h(0,0) = 0.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>(n,i)</b> упорядоченная пара, n идёт первым</span><span class="sym-i"><b>N₀ × {0,1}</b> все пары с указанными координатами</span></div>
+</div>
+<details>
+<summary>Преподавателю: как из двух инъекций построить биекцию</summary>
+<p>Пусть f: A → B и g: B → A инъективны. Для элементов A, до которых g не доходит, нельзя использовать обратную стрелку g. Начинаем с множества <span class="f">D₀ = A \ g(B)</span> таких элементов; g(B) здесь образ g. Затем берём все точки, в которые попадаем из D₀ после двух шагов f и g, и повторяем. Обозначим эти два шага <span class="f">T(a) = g(f(a))</span>. Пишем D₁ = T(D₀), D₂ = T(D₁) и так далее; <span class="f">D = D₀ ∪ D₁ ∪ D₂ ∪ …</span>. Запись T(D₀) означает множество результатов T на элементах D₀.</p>
+<p>Строим отображение A → B двумя способами. На D отправляем a в f(a). На A \ D отправляем a по обратной стрелке g, то есть в единственное b с g(b) = a. Вторая стрелка существует: точки без неё были включены в D₀. Она единственна, потому что g инъективно.</p>
+<p>Проверим, куда ведут эти две части. Для любого b из B условие <span class="f">g(b) ∈ D</span> равносильно <span class="f">b ∈ f(D)</span>. В одну сторону: если b = f(a) для a из D, то g(b) = T(a), а следующий шаг из D снова лежит в D. В другую сторону: g(b) не может лежать в D₀, поскольку это результат g. Если g(b) лежит в D, оно лежит в одном из D₁, D₂, … и равно g(f(a)) для некоторого a из D. Инъективность g даёт b = f(a).</p>
+<p>Значит, первая часть биективно ведёт из D в f(D). Вторая биективно ведёт из A \ D в оставшуюся часть B \ f(D): по доказанной равносильности каждый b оттуда имеет g(b) вне D. Эти части не пересекаются и вместе заполняют B. Получилось отображение A → B, в котором у каждой точки справа ровно одна стрелка.</p>
+</details>
+</section>
+
+<section class="block" id="b4">
+<div class="block-head"><span class="mins">50–62 мин</span><h2>5. Конечное и бесконечное</h2></div>
+<p>Чтобы пересчитать конечный набор, можно раздать его элементам номера от 1 до k, каждый номер ровно один раз. Тогда элементов k. Формально множество <b>конечно</b>, если оно равномощно {1,…,k} для некоторого целого k ≥ 0. При k=0 это пустое множество. Если ни одно такое k не подходит, множество <b>бесконечно</b>.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 7</span><span class="ex-title">Четыре карточки и три места</span><span class="ex-how">4 мин</span></div>
+<p>A={а, б, в, г}, C={а, в, г}. Покажите, что в A четыре элемента, а в C три. Можно ли поставить в пару каждому элементу A свой элемент C? Сравните мощности.</p>
+<div class="ans"><p>Карточкам а, б, в, г выдаём номера 1, 2, 3, 4, а карточкам а, в, г в C выдаём номера 1, 2, 3. В каждом списке все карточки получили разные номера, и ни один номер не остался свободным. Значит, ‖A‖=4 и ‖C‖=3.</p><p>Инъекции A→C нет: даже если первые три карточки заняли разные места, четвёртой свободного места не останется. Зато C→A можно задать правилом «каждую карточку сопоставить ей самой». Поэтому <span class="f">‖C‖&lt;‖A‖</span>. У собственного подмножества конечного набора из k элементов не больше k−1 элементов. Каждому из k входов нужно отдельное место, поэтому инъекции в такое подмножество нет.</p></div>
+<div class="sym"><span class="sym-i"><b>собственное подмножество</b> часть множества, не равная ему целиком</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 8</span><span class="ex-title">Убрали первые пять чисел</span><span class="ex-how">4 мин</span></div>
+<p>Пусть N₀={0,1,2,…}, а S={5,6,7,…}. Покажите, что S является собственным подмножеством N₀ и при этом ‖S‖=‖N₀‖. Объясните, почему N₀ не может быть конечным.</p>
+<div class="ans"><p>Все числа S лежат в N₀, но 0 в S нет. Каждому n∈N₀ поставим в пару число <span class="f">h(n)=n+5</span>: 0→5, 1→6, 2→7 и так далее. Прибавление 5 сохраняет различие чисел. Для любого s∈S число s−5 принадлежит N₀ и переходит в s. Значит, h является биекцией.</p><p>Если бы N₀ было конечным, его собственное подмножество S содержало бы меньше элементов, как в упражнении 7. Но мы построили пары без пропусков с обеих сторон. Значит, N₀ бесконечно. При этом не каждое его собственное подмножество равномощно N₀: например, {0} содержит всего один элемент.</p></div>
+<div class="sym"><span class="sym-i"><b>h⁻¹(s)=s−5</b> как найти исходное число по его паре</span></div></div>
+</section>
+
+<section class="block" id="b5">
+<div class="block-head"><span class="mins">62–77 мин</span><h2>6. Почему подмножеств всегда больше</h2></div>
+<p>В четвёртом семинаре мы собирали все подмножества одного набора. Обозначим их <span class="f">ρ(A)</span>. Элемент ρ(A) сам является множеством: например, {1} входит в ρ({1,2,3}), потому что {1} является подмножеством {1,2,3}.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 9</span><span class="ex-title">Три числа и их подмножества</span><span class="ex-how">4 мин</span></div>
+<p>Для A={1,2,3} выпишите ρ(A) по размерам подмножеств. Сравните ‖A‖ и ‖ρ(A)‖. Что получится, если каждому a∈A сопоставить {a}?</p>
+<div class="ans"><p>Пустой набор: ∅. Наборы из одного числа: {1}, {2}, {3}. Из двух чисел: {1,2}, {1,3}, {2,3}. Из трёх чисел: {1,2,3}. Других размеров быть не может, все варианты перечислены. Получаем 1+3+3+1=8 подмножеств, поэтому 3&lt;8.</p><p>Правило a↦{a} ставит каждому числу в пару отдельное одноэлементное множество: 1↦{1}, 2↦{2}, 3↦{3}. Пары не сливаются. Но, например, ∅ не является результатом этого правила: каждый результат содержит одно число. Это инъекция, не сюръекция.</p></div>
+<div class="sym"><span class="sym-i"><b>ρ(A)</b> множество всех подмножеств A</span></div></div>
+<p>Инъекция, которая пропустила некоторые выходы, ещё не доказывает, что мощности различаются. Покажем больше: <em>никакое</em> правило A→ρ(A) не покроет все подмножества. Для начала найдём пропуск у одного конкретного правила.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 10</span><span class="ex-title">Подмножество, которого нет среди ответов</span><span class="ex-how">6 мин</span></div>
+<p>Пусть A={1,2,3}, а f: A→ρ(A) задано так: f(1)={1,2}, f(2)={1,3}, f(3)={2}. Для каждого a проверьте, есть ли a в f(a). Включите a в D, если его там нет. Почему D отличается от каждого значения f?</p>
+<div class="ans">
+<p>В первой колонке смотрим, какое число проверяем. Во второй находим его результат f(a). В третьей спрашиваем только об этом числе: входит ли a в f(a)? В четвёртой записываем противоположное решение: если a нет в f(a), кладём a в D.</p>
+<div class="table-wrap"><table class="truth"><thead><tr><th scope="col">a</th><th scope="col">f(a)</th><th scope="col">a в f(a)?</th><th scope="col">a в D?</th></tr></thead><tbody>
+<tr><td>1</td><td>{1,2}</td><td>да</td><td>нет</td></tr>
+<tr><td>2</td><td>{1,3}</td><td>нет</td><td>да</td></tr>
+<tr><td>3</td><td>{2}</td><td>нет</td><td>да</td></tr>
+</tbody></table></div>
+<p>Число 1 есть в f(1), поэтому его нет в D. Числа 2 нет в f(2), поэтому кладём 2 в D. Числа 3 нет в f(3), поэтому кладём и 3. Получаем <span class="f">D={2,3}</span>.</p>
+<p>С f(1) набор D расходится на числе 1. С f(2) он расходится на числе 2. С f(3) он расходится на числе 3. Для каждой строки хватает своего числа, чтобы отличить D от её результата. Такой приём называют <b>диагональным</b>: мы проверяли принадлежность каждого числа в строке с этим же числом.</p>
+</div><div class="sym"><span class="sym-i"><b>a∉f(a)</b> число a не лежит в своём результате f(a)</span></div></div>
+<div class="key"><p><b>Теорема Кантора (6.9).</b> Для любого A верно <span class="f">‖A‖&lt;‖ρ(A)‖</span>. Правило a↦{a} даёт инъекцию. Чтобы доказать строгий знак, осталось исключить биекцию.</p><p>Возьмём произвольное f: A→ρ(A) и соберём <span class="f">D={a∈A | a∉f(a)}</span>, как в задаче. Поскольку D⊆A, набор D входит в ρ(A). Допустим, f(b)=D. Если b∈D, то по правилу отбора b∉f(b). Но f(b)=D, значит, b∉D. Если b∉D, то b∉f(b), значит, по правилу отбора b∈D. В обоих случаях получаем противоречие. Значит, f пропускает D и не может быть сюръекцией.</p></div>
+<p>Операцию ρ можно повторять: <span class="f">‖A‖&lt;‖ρ(A)‖&lt;‖ρ(ρ(A))‖&lt;…</span> (6.10). Если начать с бесконечного A, каждое следующее множество тоже бесконечно и имеет строго большую мощность. Поэтому бесконечные множества не обязательно равномощны.</p>
+</section>
+
+<section class="block" id="b6">
+<div class="block-head"><span class="mins">77–87 мин</span><h2>7. Почему нельзя собрать все множества</h2></div>
+<p>Парадокс здесь означает, что предположение ведёт к противоречию. Разберём два случая. В первом под вопросом множество всех множеств, во втором правило «любое условие задаёт множество».</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 11</span><span class="ex-title">Парадокс Кантора</span><span class="ex-how">4 мин</span></div>
+<p>Предположим, что W содержит в качестве элементов все множества. Возьмите X∈ρ(W). Почему X∈W? Какое сравнение мощностей из этого следует и с какой теоремой оно несовместимо?</p>
+<div class="ans"><p>X∈ρ(W) означает, что X является подмножеством W. Тогда X само множество. По нашему предположению W содержит все множества, значит, X∈W.</p><p>Так верно для каждого X∈ρ(W). Получаем <span class="f">ρ(W)⊆W</span>: каждое подмножество W оказалось одним из элементов W. Включение даёт <span class="f">‖ρ(W)‖≤‖W‖</span>. Но теорема Кантора даёт <span class="f">‖W‖&lt;‖ρ(W)‖</span>. Эти два сравнения несовместимы: инъекции в обе стороны дали бы равные мощности. Противоречие возникло из предположения о существовании W как множества (6.11).</p></div>
+<div class="sym"><span class="sym-i"><b>ρ(W)⊆W</b> каждое подмножество W является элементом W при сделанном предположении</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 12</span><span class="ex-title">Парадокс Рассела</span><span class="ex-how">4 мин</span></div>
+<p>Предположим, что существует множество R всех множеств x, для которых x∉x. Проверьте оба варианта: R∈R и R∉R. Что ломается в каждом?</p>
+<div class="ans"><p>Правило отбора в R проверяет, не принадлежит ли множество самому себе. Если R существует как множество, попробуем применить это же правило к нему.</p><p><b>Если R∈R,</b> оно прошло отбор. Тогда по условию отбора R∉R. <b>Если R∉R,</b> оно удовлетворяет условию и должно было пройти отбор. Тогда R∈R.</p><p>Оба варианта приводят к противоречию. Значит, указанное условие нельзя использовать для образования множества из всех множеств без ограничения области (6.12). В упражнении 10 область была задана заранее: мы отбирали элементы из A, а не из всех множеств.</p></div>
+<div class="sym"><span class="sym-i"><b>x∉x</b> множество x не содержит себя как элемент</span></div></div>
+</section>
+
+<section class="block" id="b7"><div class="block-head"><span class="mins">87–90 мин</span><h2>Проверка словами</h2></div>
+<ol><li>Что нужно проверить, чтобы пары показали равную мощность?</li><li>Почему одна инъекция, которая пропускает выходы, ещё не доказывает строгое неравенство?</li><li>Как в доказательстве Кантора строят подмножество, которое пропустило данное правило?</li></ol>
+<details><summary>Короткие ответы для преподавателя</summary><p>1. Каждый вход имеет ровно один выход, разные входы не сливаются и все выходы заняты. 2. Может существовать другая функция, которая окажется биекцией. 3. Для каждого a смотрим, лежит ли a в f(a), и в D принимаем противоположное решение.</p></details></section>
+
+<section class="block" id="spare"><div class="block-head"><span class="mins">резерв, вне 90 минут</span><h2>Дополнительные задачи</h2></div>
+<details><summary>Открыть четыре задачи с решениями</summary>
+<div class="ex"><div class="ex-head"><span class="ex-no">З1</span><span class="ex-title">Пустой вход и пустой выход</span></div><p>Для направлений ∅→∅, ∅→{1}, {1}→∅ решите, существует ли функция. Для существующей функции проверьте инъективность и сюръективность.</p><div class="ans"><p>Из ∅ можно задать пустую функцию: входов нет, поэтому ни одному входу назначать выход не нужно. В обоих направлениях из ∅ она инъективна, потому что разных входов с общим выходом нет.</p><p>В ∅→∅ нет незанятых выходов, так что функция сюръективна и является биекцией. В ∅→{1} число 1 не получено ни из какого входа, поэтому сюръективности нет. В направлении {1}→∅ функции нет: входу 1 нельзя назначить значение.</p></div><div class="sym"><span class="sym-i"><b>∅</b> множество без элементов</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З2</span><span class="ex-title">Целые числа по очереди</span></div><p>Проверьте биекцию Z→N₀: для z≥0 положим h(z)=2z, для z&lt;0 положим h(z)=−2z−1. Куда переходят 0, −1, 1, −2? Как восстановить z по выходу m?</p><div class="ans"><p>Получаем 0→0, −1→1, 1→2, −2→3. Неотрицательные целые дают чётные выходы, отрицательные дают нечётные. Два входа из разных частей не могут дать один результат. Внутри каждой части формула также даёт разные выходы для разных входов.</p><p>Для чётного m берём z=m/2≥0. Для нечётного m берём z=−(m+1)/2&lt;0. Подстановка даёт исходное m в обеих ветках. Значит, каждое m∈N₀ имеет ровно один вход.</p></div><div class="sym"><span class="sym-i"><b>Z</b> все целые числа</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З3</span><span class="ex-title">Диагональ на двух строках</span></div><p>A={1,2}, f(1)=∅, f(2)={1}. Постройте D={a∈A | a∉f(a)}. Выпишите все подмножества, которых нет среди результатов f.</p><div class="ans"><p>В f(1)=∅ нет 1, поэтому включаем 1 в D. В f(2)={1} нет 2, поэтому включаем 2. Получаем D={1,2}.</p><p>Все подмножества: ∅, {1}, {2}, {1,2}. Функция выдаёт первые два. Значит, пропущены {2} и {1,2}. Диагональный приём дал один пропуск, хотя здесь пропусков два.</p></div><div class="sym"><span class="sym-i"><b>D</b> один поднабор, которого точно нет среди результатов f</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З4</span><span class="ex-title">Три разные бесконечные мощности</span></div><p>Сравните мощности N₀, ρ(N₀) и ρ(ρ(N₀)). Почему все три множества бесконечны?</p><div class="ans"><p>Сначала применяем теорему Кантора к N₀, затем к ρ(N₀). Получаем <span class="f">‖N₀‖&lt;‖ρ(N₀)‖&lt;‖ρ(ρ(N₀))‖</span>.</p><p>N₀ бесконечно. Правила n↦{n} и S↦{S} дают инъекции на каждом шаге. Если бы одно из следующих множеств было конечным, в нём нельзя было бы разместить бесконечное множество разных входов. Поэтому все три бесконечны.</p></div><div class="sym"><span class="sym-i"><b>{S}</b> одноэлементное множество, чей элемент сам является множеством S</span></div></div>
+</details></section>
+
+<section class="block" id="slovar"><div class="block-head"><h2>Памятка обозначений</h2></div><details><summary>Показать обозначения</summary><p><b>‖A‖=‖B‖:</b> существует биекция A→B. <b>‖A‖≤‖B‖:</b> существует инъекция A→B. <b>‖A‖&lt;‖B‖:</b> есть инъекция A→B, но нет биекции между A и B. Двойные черты обозначают мощность множества.</p><p><b>ρ(A):</b> все подмножества A. <b>f(A):</b> все значения f на A. <b>a∈A:</b> a является элементом A. <b>X⊆A:</b> каждый элемент X принадлежит A. <b>f⁻¹:</b> обратная функция для биекции. <b>f∘g:</b> в пособии сначала выполняют f, потом g.</p><p><b>N₀={0,1,2,…}:</b> натуральные с нулём. <b>N₊={1,2,3,…}:</b> положительные целые. <b>Z:</b> все целые числа.</p></details></section>
+
+<section class="block" id="homework" aria-labelledby="homework-title"><div class="block-head"><span class="mins">после занятия</span><h2 id="homework-title">Домашнее задание с ответами</h2><p>Сначала решите задачу, затем сверяйте ход решения.</p></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д1</span><span class="ex-title">Починить одну стрелку</span></div><p>A={a,b,c,d}, B={1,2,3,4}; f(a)=2, f(b)=2, f(c)=3, f(d)=4. Проверьте инъективность и сюръективность. Измените значение ровно у одного входа, чтобы получить биекцию.</p><div class="ans"><p>Инъективности нет: a и b дают один выход 2. Сюръективности нет: 1 в B никто не получил. Перенесём стрелку от b на свободное место 1. Получим a→2, b→1, c→3, d→4.</p><p>Теперь у всех четырёх входов разные значения, а каждый выход из B использован. Это биекция. Можно было перенести стрелку от a вместо b: тогда b остался бы на месте 2.</p></div><div class="sym"><span class="sym-i"><b>биекция</b> все входы и выходы участвуют в парах один к одному</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д2</span><span class="ex-title">Числа через два пропуска</span></div><p>N₀={0,1,2,…}, B={2,5,8,11,…} (начинаем с 2 и каждый раз прибавляем 3). Докажите, что h(n)=3n+2 задаёт биекцию N₀→B. Какой вход даёт 17? Равны ли N₀ и B как множества?</p><div class="ans"><p>Для n=0,1,2 получаем 2,5,8. Каждое увеличение n на 1 прибавляет 3, так что все значения лежат в B. Если два выхода равны, то 3n+2=3m+2, откуда n=m. Значит, два разных входа не сливаются.</p><p>Любое b из B получено из 2 некоторым числом шагов по 3. Это число шагов n=(b−2)/3 является целым и неотрицательным, и h(n)=b. Для 17 получаем (17−2)/3=5. Мощности равны, но множества разные: 0 есть в N₀, а в B его нет.</p></div><div class="sym"><span class="sym-i"><b>(b−2)/3</b> сколько шагов по 3 сделано от 2</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д3</span><span class="ex-title">Собрать пропущенное подмножество</span></div><p>A={a,b,c,d}. Функция f: A→ρ(A) задана так: f(a)={a,c}, f(b)={a,d}, f(c)={b,c,d}, f(d)={b}. Постройте D={x∈A | x∉f(x)} и покажите, чем D отличается от каждого результата f.</p><div class="ans"><p>В f(a) есть a, поэтому a исключаем. В f(b) нет b, поэтому b включаем. В f(c) есть c, поэтому c исключаем. В f(d) нет d, поэтому d включаем. Итого <span class="f">D={b,d}</span>.</p><p>D отличается от f(a) отсутствием a, от f(b) наличием b, от f(c) отсутствием c и от f(d) наличием d. В каждой паре сравниваем один элемент, который находится ровно в одном из двух множеств.</p></div><div class="sym"><span class="sym-i"><b>диагональ</b> сравниваем принадлежность x в f(x) и в D</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д4</span><span class="ex-title">Отбор внутри заданного множества</span></div><p>Из заранее заданного множества A отобрали R<sub>A</sub>={x∈A | x∉x}. Объясните, почему R<sub>A</sub>⊆A, но R<sub>A</sub>∉A. Подсказка: допустите, что R<sub>A</sub>∈A, и попробуйте применить к нему правило отбора.</p><div class="ans"><p>По определению в R<sub>A</sub> попадают только элементы A. Значит, R<sub>A</sub>⊆A. Это ничего не говорит о том, лежит ли весь набор R<sub>A</sub> в A как один элемент.</p><p>Предположим, что R<sub>A</sub>∈A. Тогда само множество подходит для проверки правила. Получаем R<sub>A</sub>∈R<sub>A</sub> ровно тогда, когда R<sub>A</sub>∉R<sub>A</sub>. Получили противоречие. Значит, R<sub>A</sub>∉A, хотя R<sub>A</sub>⊆A. Само подмножество R<sub>A</sub> существует: мы отбирали элементы из уже заданного A.</p></div><div class="sym"><span class="sym-i"><b>⊆ и ∈</b> «входит целиком» и «является одним элементом»</span></div></div>
+</section>
+<footer>Источник: Д. Е. Пальчунов. Математическая логика и теория алгоритмов. Ч. 1. НГУ, ФИТ, 2016. Глава 6, стр. 65–71. Упражнения составлены для семинара.
+<p style="margin-top:12px"><a class="btnlink" href="seminar-4.html">К четвёртому семинару</a></p></footer></div>
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "sem5-answers-hidden";
+  var ansBtn = document.getElementById("ans");
+  var hidden = false;
+  try { hidden = localStorage.getItem(LS_KEY) === "1"; } catch(e){}
+
+  function applyAnswers(){
+    var list = document.querySelectorAll(".ans");
+    for (var i=0;i<list.length;i++){ list[i].hidden = hidden; }
+    ansBtn.setAttribute("aria-pressed", hidden ? "true" : "false");
+    ansBtn.textContent = hidden ? "Показать разборы" : "Скрыть разборы";
+  }
+  ansBtn.addEventListener("click", function(){
+    hidden = !hidden;
+    try { localStorage.setItem(LS_KEY, hidden ? "1" : "0"); } catch(e){}
+    applyAnswers();
+  });
+  applyAnswers();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("#rail a"));
+  var tEl = document.getElementById("t");
+  var stateEl = document.getElementById("tstate");
+  var nowEl = document.getElementById("now");
+  var goBtn = document.getElementById("go");
+  var rsBtn = document.getElementById("rs");
+  var started = null, accrued = 0, tick = null;
+
+  function elapsedMs(){ return accrued + (started ? Date.now() - started : 0); }
+
+  function pad(n){ return (n<10?"0":"") + n; }
+
+  function render(){
+    var ms = elapsedMs();
+    var total = Math.floor(ms/1000);
+    var m = Math.floor(total/60), s = total%60;
+    tEl.textContent = pad(m) + ":" + pad(s);
+    var live = null;
+    for (var i=0;i<links.length;i++){
+      var a = links[i];
+      var st = +a.dataset.start, en = +a.dataset.end;
+      a.classList.remove("live","done");
+      if (started || accrued){
+        if (m >= en) a.classList.add("done");
+        else if (m >= st) { a.classList.add("live"); live = a; }
+      }
+    }
+    if (live){
+      nowEl.textContent = "сейчас: " + live.textContent.replace(/^\d+-\d+/, "").trim() +
+        "  ·  до конца блока " + (+live.dataset.end - m) + " мин";
+    } else if (started || accrued){
+      nowEl.textContent = m >= 90 ? "пара окончена" : "";
+    } else {
+      nowEl.textContent = "";
+    }
+  }
+
+  goBtn.addEventListener("click", function(){
+    if (started){
+      accrued = elapsedMs(); started = null;
+      clearInterval(tick); tick = null;
+      goBtn.textContent = "Продолжить";
+      stateEl.textContent = "пауза";
+    } else {
+      started = Date.now();
+      tick = setInterval(render, 1000);
+      goBtn.textContent = "Пауза";
+      stateEl.textContent = "идёт пара";
+    }
+    render();
+  });
+
+  rsBtn.addEventListener("click", function(){
+    started = null; accrued = 0;
+    if (tick){ clearInterval(tick); tick = null; }
+    goBtn.textContent = "Старт";
+    stateEl.textContent = "пара не начата";
+    render();
+  });
+
+  render();
+})();
+
+(function(){
+  "use strict";
+  var KEY = "sem5-theme";
+  var btn = document.getElementById("theme");
+  if(!btn) return;
+  var cur = null;
+  try { cur = localStorage.getItem(KEY) || null; } catch(e){}
+  function apply(v){
+    if (v) document.documentElement.setAttribute("data-theme", v);
+    else document.documentElement.removeAttribute("data-theme");
+    btn.textContent = v === "dark" ? "Тёмная тема"
+                    : v === "light" ? "Светлая тема"
+                    : "Тема: как в системе";
+  }
+  apply(cur);
+  btn.addEventListener("click", function(){
+    cur = cur === null ? "light" : cur === "light" ? "dark" : null;
+    try { if (cur) localStorage.setItem(KEY, cur); else localStorage.removeItem(KEY); } catch(e){}
+    apply(cur);
+  });
+})();
+</script>
+</body>
+</html>
