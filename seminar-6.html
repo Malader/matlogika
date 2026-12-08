@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Шестой семинар по главе 7 Пальчунова. Нумерация пар и дробей, диагональный метод, континуум, ординалы и кардиналы. Домашнее с решениями.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Счётные и континуальные множества">
+<meta property="og:description" content="Шестой семинар по главе 7 Пальчунова. Нумерация пар и дробей, диагональный метод, континуум, ординалы и кардиналы. Домашнее с решениями.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<title>Счётные и континуальные множества</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* reset equivalent to the artifact host skeleton */
+:root{
+  color-scheme:light dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+:root{
+  --paper:#F1F2F7;
+  --surface:#FFFFFF;
+  --surface-2:#F7F7FB;
+  --ink:#181A26;
+  --ink-2:#4B4F66;
+  --ink-3:#7B7F98;
+  --rule:#D8DAE6;
+  --rule-2:#E9EAF2;
+  --accent:#4A3FB5;
+  --accent-soft:#E8E6F8;
+  --on-accent:#FFFFFF;
+  --board:#1A2A23;
+  --board-2:#243A30;
+  --board-edge:#0E1713;
+  --chalk:#E9F0EA;
+  --chalk-2:#9FB8A8;
+  --chalk-3:#6E8878;
+  --true:#0E7551;
+  --false:#AE3644;
+  --shade:rgba(74,63,181,.16);
+  --shade-2:rgba(74,63,181,.30);
+  --warn:#8A5A12;
+  --warn-soft:#FBF2DF;
+  --shadow:0 1px 2px rgba(24,26,38,.05), 0 8px 24px -12px rgba(24,26,38,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121320;
+    --surface:#1A1B2A;
+    --surface-2:#202133;
+    --ink:#E9EAF3;
+    --ink-2:#AFB3C8;
+    --ink-3:#7E8299;
+    --rule:#2E3145;
+    --rule-2:#262838;
+    --accent:#A79CFF;
+    --accent-soft:#272444;
+    --on-accent:#14152A;
+    --board:#0D1712;
+    --board-2:#17251E;
+    --board-edge:#060B08;
+    --chalk:#E9F0EA;
+    --chalk-2:#93AC9C;
+    --chalk-3:#63796C;
+    --true:#43C495;
+    --false:#F2848F;
+    --shade:rgba(167,156,255,.18);
+    --shade-2:rgba(167,156,255,.34);
+    --warn:#E0B463;
+    --warn-soft:#2A2314;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121320;
+  --surface:#1A1B2A;
+  --surface-2:#202133;
+  --ink:#E9EAF3;
+  --ink-2:#AFB3C8;
+  --ink-3:#7E8299;
+  --rule:#2E3145;
+  --rule-2:#262838;
+  --accent:#A79CFF;
+  --accent-soft:#272444;
+  --on-accent:#14152A;
+  --board:#0D1712;
+  --board-2:#17251E;
+  --board-edge:#060B08;
+  --chalk:#E9F0EA;
+  --chalk-2:#93AC9C;
+  --chalk-3:#63796C;
+  --true:#43C495;
+  --false:#F2848F;
+  --shade:rgba(167,156,255,.18);
+  --shade-2:rgba(167,156,255,.34);
+  --warn:#E0B463;
+  --warn-soft:#2A2314;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Golos Text","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding-inline:20px;padding-block:0 72px}
+
+/* ---------- header ---------- */
+.masthead{padding-block:40px 24px;border-bottom:2px solid var(--ink);margin-bottom:0}
+.eyebrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin:0 0 14px;
+}
+h1{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(30px,6.2vw,46px);line-height:1.08;letter-spacing:-.015em;
+  margin:0 0 14px;text-wrap:balance;
+}
+.sub{font-size:17px;color:var(--ink-2);margin:0 0 20px;max-width:60ch}
+.meta{
+  display:flex;flex-wrap:wrap;gap:8px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;
+}
+.meta span{
+  border:1px solid var(--rule);border-radius:2px;padding:4px 9px;
+  color:var(--ink-2);background:var(--surface);
+}
+
+/* ---------- control bar ---------- */
+.bar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:var(--paper);border-bottom:1px solid var(--rule);
+  margin-inline:-20px;padding:10px 20px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.clock{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--ink);min-width:66px;
+}
+.clock small{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+button{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-radius:3px;
+  padding:7px 13px;cursor:pointer;transition:background .12s,border-color .12s;
+}
+button:hover{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bar .spacer{flex:1}
+.now{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--accent);font-weight:500;
+}
+
+/* ---------- timeline rail ---------- */
+.rail{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:3px;
+  margin:0 -20px 0;padding:0 20px 14px;
+  border-bottom:1px solid var(--rule);
+}
+.rail a{
+  display:block;text-decoration:none;color:var(--ink-3);
+  border-top:3px solid var(--rule);padding-top:7px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;
+  line-height:1.3;transition:color .15s,border-color .15s;
+}
+.rail a b{display:block;font-size:11px;color:var(--ink-2);font-weight:700}
+.rail a:hover{color:var(--accent)}
+.rail a.live{border-top-color:var(--accent);color:var(--accent)}
+.rail a.live b{color:var(--accent)}
+.rail a.done{border-top-color:var(--ink-3)}
+
+/* ---------- blocks ---------- */
+.block{padding-block:40px;border-bottom:1px solid var(--rule-2);scroll-margin-top:96px}
+.block-head{margin-bottom:22px}
+.mins{
+  display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;font-weight:700;letter-spacing:.06em;
+  background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:2px;
+  margin-bottom:11px;font-variant-numeric:tabular-nums;
+}
+h2{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(21px,3.6vw,27px);line-height:1.2;letter-spacing:-.01em;
+  margin:0 0 8px;text-wrap:balance;
+}
+h3{
+  font-family:"Bitter",Georgia,serif;font-weight:600;font-size:17px;
+  margin:30px 0 10px;line-height:1.3;
+}
+.goal{margin:0;color:var(--ink-2);font-size:15px;max-width:62ch}
+p{margin:0 0 13px;max-width:66ch}
+.block > *:last-child{margin-bottom:0}
+
+/* ---------- board panel ---------- */
+.board{
+  background:var(--board);
+  border:1px solid var(--board-edge);
+  border-radius:3px;
+  margin:20px 0;
+  position:relative;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.board::before{
+  content:attr(data-tag);
+  position:absolute;top:0;left:0;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--board);background:var(--chalk-2);
+  padding:3px 9px;border-radius:0 0 3px 0;
+}
+.board pre{
+  margin:0;padding:34px 18px 20px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13.5px;line-height:1.72;color:var(--chalk);
+  white-space:pre;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.board pre .dim{color:var(--chalk-3)}
+.board pre .hi{color:#FFD98A;font-weight:700}
+.board pre .rule{color:var(--chalk-2)}
+
+/* ---------- speech ---------- */
+.say{
+  border-left:3px solid var(--accent);
+  padding:2px 0 2px 16px;margin:18px 0;
+}
+.say::before{
+  content:"говорим";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-bottom:7px;
+}
+.say p{margin:0 0 9px}
+.say p:last-child{margin-bottom:0}
+.line{font-style:italic;color:var(--ink)}
+.line::before{content:"« ";color:var(--ink-3);font-style:normal}
+.line::after{content:" »";color:var(--ink-3);font-style:normal}
+
+/* ---------- key frame ---------- */
+.key{
+  border:2px solid var(--ink);border-radius:3px;
+  background:var(--surface);
+  padding:16px 18px;margin:20px 0;
+}
+.key .tag{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);display:block;margin-bottom:8px;
+}
+.key p{margin:0 0 8px;font-size:16px}
+.key p:last-child{margin-bottom:0}
+.key strong{font-weight:600}
+
+/* ---------- note ---------- */
+.note{
+  background:var(--warn-soft);border-left:3px solid var(--warn);
+  padding:13px 16px;margin:18px 0;font-size:14.5px;color:var(--ink);
+}
+.note b{color:var(--warn)}
+.note p{margin:0 0 8px}
+.note p:last-child{margin-bottom:0}
+
+/* ---------- exercises ---------- */
+.ex{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:18px;margin:22px 0;box-shadow:var(--shadow);
+}
+.ex-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.ex-no{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--accent);
+  border:1px solid var(--accent);border-radius:2px;padding:2px 7px;white-space:nowrap;
+}
+.ex-title{font-family:"Bitter",Georgia,serif;font-weight:600;font-size:16.5px;line-height:1.3}
+.ex-how{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  color:var(--ink-3);letter-spacing:.04em;
+}
+.ans{
+  border-top:1px dashed var(--rule);margin-top:14px;padding-top:13px;
+}
+.ans::before{
+  content:"разбор";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ans p{margin:0 0 9px}
+.ans p:last-child{margin-bottom:0}
+.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;background:var(--surface-2);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.fb{
+  display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;
+  background:var(--surface-2);border-left:2px solid var(--rule);
+  padding:10px 13px;margin:10px 0;overflow-x:auto;line-height:1.7;white-space:pre;
+}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+table{
+  border-collapse:collapse;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13px;font-variant-numeric:tabular-nums;background:var(--surface);
+  min-width:min(100%,340px);
+}
+th,td{border:1px solid var(--rule);padding:5px 11px;text-align:center;white-space:nowrap}
+th{background:var(--surface-2);font-weight:700;color:var(--ink-2);font-size:12px}
+td.lft,th.lft{text-align:left}
+.vi{color:var(--true);font-weight:700}
+.vl{color:var(--false);font-weight:700}
+.res{background:var(--accent-soft)}
+tr.out td{opacity:.42}
+
+/* ---------- venn ---------- */
+.venns{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.venn-item{flex:1 1 140px;min-width:132px}
+.venn{display:block;width:100%;max-width:100%;height:auto}
+.venn-cap{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--ink-2);text-align:center;margin-top:5px;
+}
+
+
+/* ---------- symbol hints ---------- */
+.sym{
+  margin-top:15px;padding-top:12px;border-top:1px solid var(--rule-2);
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+}
+.sym-lab{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);width:100%;margin-bottom:3px;
+}
+.sym-i{
+  display:inline-flex;align-items:baseline;gap:7px;
+  background:var(--surface-2);border:1px solid var(--rule-2);border-radius:2px;
+  padding:3px 9px;font-size:12.5px;color:var(--ink-2);line-height:1.5;
+}
+.sym-i b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;color:var(--accent);font-weight:700}
+
+/* ---------- glossary ---------- */
+.gl-sec{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:22px 20px;margin:26px 0 0;box-shadow:var(--shadow);
+}
+table.gl{width:100%;min-width:0;font-family:"Golos Text","Segoe UI",system-ui,sans-serif;font-size:14px}
+table.gl th,table.gl td{text-align:left;white-space:normal;padding:7px 11px;vertical-align:top}
+table.gl th{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+table.gl td.s{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px;
+  color:var(--accent);font-weight:700;white-space:nowrap;text-align:center;
+}
+table.gl td.n{font-weight:600;white-space:nowrap}
+.vs{display:grid;gap:12px;margin:18px 0}
+.vs-row{background:var(--surface-2);border-left:3px solid var(--accent);padding:13px 16px}
+.vs-pair{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;font-weight:700;
+  color:var(--accent);margin-bottom:5px;
+}
+.vs-row p{margin:0;font-size:14.5px;max-width:none}
+.btnlink{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);text-decoration:none;
+  border:1px solid var(--rule);border-radius:3px;padding:7px 13px;
+  transition:background .12s,border-color .12s;
+}
+.btnlink:hover{background:var(--accent-soft);border-color:var(--accent)}
+.btnlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- misc lists ---------- */
+ul,ol{margin:0 0 13px;padding-left:22px;max-width:66ch}
+li{margin-bottom:6px}
+ul.tight li,ol.tight li{margin-bottom:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lvl{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-3);
+  border-bottom:1px solid var(--rule);padding-bottom:6px;margin:30px 0 4px;
+}
+.final{
+  background:var(--surface);border:2px solid var(--ink);border-radius:3px;
+  padding:22px;margin:26px 0;
+}
+.final ol{counter-reset:fin;list-style:none;padding-left:0;max-width:none}
+.final ol li{
+  counter-increment:fin;position:relative;padding-left:34px;margin-bottom:11px;
+}
+.final ol li::before{
+  content:counter(fin);position:absolute;left:0;top:1px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  color:var(--paper);background:var(--ink);
+  width:21px;height:21px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+footer{
+  padding-block:30px;color:var(--ink-3);font-size:13px;
+  border-top:1px solid var(--rule);
+}
+
+@media (max-width:560px){
+  .rail{grid-template-columns:repeat(4,1fr);gap:6px 4px}
+  .cols{grid-template-columns:1fr}
+  .board pre{font-size:12px;padding:32px 14px 16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html{scroll-behavior:smooth}
+
+@media print{
+  .bar,.rail,footer{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .board{background:#fff;border:1.5pt solid #000}
+  .board pre{color:#000}
+  .board pre .dim{color:#555}
+  .board pre .hi{color:#000;font-weight:700;text-decoration:underline}
+  .board pre .rule{color:#555}
+  .board::before{color:#000;background:#ddd}
+  .block{break-inside:auto;page-break-inside:auto}
+  .ex,.key,.note,.gl-sec,.vs-row{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .sym{border-top:1px solid #bbb}
+  .sym-i{border:1px solid #bbb;background:#f4f4f4}
+  .ans{display:block!important}
+  h2{break-after:avoid}
+}
+
+.seminars{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.seminars a[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.bar .now{min-width:0}
+.block .f{white-space:normal;overflow-wrap:anywhere}
+.sym-i{max-width:100%;overflow-wrap:anywhere}
+table.gl td.n{white-space:normal}
+.tw table{width:100%;min-width:0}
+.tw th,.tw td{white-space:normal;vertical-align:top;text-align:left}
+.gl-sec summary{cursor:pointer;font-family:"Bitter",Georgia,serif;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink)}
+.gl-sec summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.gl-sec[open] summary{margin-bottom:14px}
+@media(max-width:560px){
+  .block{scroll-margin-top:205px}
+  .bar{gap:7px}
+  .now{width:100%;order:2}
+  .gl-sec{padding:16px 10px}
+  table.gl th,table.gl td{padding:6px 7px}
+}
+@media print{.seminars{display:none!important}}
+
+.order-figure{max-width:400px;margin:20px 0;padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:3px}
+.order-figure svg{display:block;width:100%;height:auto}
+.order-figure figcaption{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+table.properties{font-size:12px}
+table.properties th,table.properties td{padding:5px 6px}
+
+.over{text-decoration:overline;text-decoration-thickness:1px}
+.block details{margin:18px 0}
+.block details > summary{cursor:pointer;font-weight:600;line-height:1.5}
+.block details > p:first-of-type{margin-top:12px}
+.f{white-space:normal;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table.truth{font-size:12px;min-width:0;width:100%}
+table.truth th,table.truth td{padding:7px 6px}
+@media(max-width:600px){table.truth th,table.truth td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+<nav class="seminars" aria-label="Семинары курса">
+<a class="btnlink" href="./">1. Множества и высказывания</a>
+<a class="btnlink" href="seminar-2.html">2. Логика предикатов</a>
+<a class="btnlink" href="seminar-3.html">3. Отношения и функции</a>
+<a class="btnlink" href="seminar-4.html">4. Булевы алгебры</a>
+<a class="btnlink" href="seminar-5.html">5. Мощность множества</a>
+<a class="btnlink" href="seminar-6.html" aria-current="page">6. Счётные и континуальные множества</a>
+</nav>
+<p class="eyebrow">Семинар 6 · Математическая логика и теория алгоритмов</p>
+<h1>Счётные и континуальные множества</h1>
+<p class="sub">Целые числа, пары и дроби можно пронумеровать. Для действительных чисел любой такой список пропустит число. На семинаре разберём оба приёма по шагам.</p>
+<div class="meta"><span>90 минут</span><span>1 курс</span><span>Пальчунов, стр. 72–80</span><span>12 задач у доски + 4 в запасе</span></div>
+<p style="margin:14px 0 0"><a class="btnlink" href="#homework">Домашнее с ответами</a></p>
+</header>
+<div class="bar">
+<div class="clock"><span id="t">00:00</span><small id="tstate">пара не начата</small></div>
+<button id="go">Старт</button><button id="rs">Сброс</button>
+<a class="btnlink" href="#slovar">Шпаргалка знаков</a><button id="theme">Тема</button><div class="spacer"></div>
+<span class="now" id="now" aria-live="polite"></span><button id="ans" aria-pressed="false">Скрыть разборы</button>
+</div>
+<nav class="rail" id="rail" aria-label="План пары">
+<a href="#b0" data-start="0" data-end="10"><b>0-10</b>счётность</a>
+<a href="#b1" data-start="10" data-end="23"><b>10-23</b>целые числа</a>
+<a href="#b2" data-start="23" data-end="39"><b>23-39</b>пары и дроби</a>
+<a href="#b3" data-start="39" data-end="53"><b>39-53</b>слова</a>
+<a href="#b4" data-start="53" data-end="66"><b>53-66</b>диагональ</a>
+<a href="#b5" data-start="66" data-end="78"><b>66-78</b>континуум</a>
+<a href="#b6" data-start="78" data-end="87"><b>78-87</b>ординалы</a>
+<a href="#b7" data-start="87" data-end="90"><b>87-90</b>итог</a>
+</nav>
+<div class="note"><p><b>Как вести пару.</b> Нажмите «Скрыть разборы» перед показом задач. Когда будете сверять ответы, нажмите «Показать разборы». В задаче с парами выпишите первые диагонали. В упражнении 8 найдите с группой цифру первой строки, прежде чем показывать заполненную таблицу.</p><p><b>Если времени мало.</b> У доски пронумеруйте пары, разберите диагональный довод Кантора и сравните порядки ω и ω+1. Более длинные задачи на кодирование в упражнениях 9 и 10 можно разобрать после занятия. Раскрываемые пояснения, резерв и домашнее в основные 90 минут не входят.</p></div>
+<section class="block" id="b0">
+<div class="block-head"><span class="mins">0–10 мин</span><h2>1. Список без последнего номера</h2></div>
+<p>Пронумеруем чётные числа. Начнём с нуля и будем прибавлять по два. Под номером 0 стоит 0, под номером 1 стоит 2, под номером 2 стоит 4. Чтобы узнать номер любого чётного числа из списка, достаточно разделить это число пополам.</p>
+<p>Здесь <span class="f">ℕ₀ = {0,1,2,…}</span>. Если элементы A можно записать списком <span class="f">a₀, a₁, a₂, …</span>, где каждый элемент встречается ровно один раз, получили биекцию ℕ₀ → A. Такое множество называется <b>счётным</b>. В обозначениях Пальчунова <span class="f">‖A‖ = ω</span> (определение 7.1). Буква ω читается «омега».</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 1</span><span class="ex-title">Номер чётного числа</span><span class="ex-how">4 мин</span></div>
+<p>Пусть E = {0,2,4,6,…}. Проверьте, что <span class="f">f(n) = 2n</span> задаёт биекцию ℕ₀ → E. Какой элемент стоит под номером 7? Какой номер у числа 24? Почему E собственная часть ℕ₀?</p>
+<div class="ans">
+<p>Каждый номер n даёт ровно одно чётное число. Если два номера дали одинаковый результат, то 2n = 2m и после деления пополам n = m. Значит, повторов нет.</p>
+<p>Любое e из E делится пополам нацело. Получаем n = e/2 из ℕ₀, а f(n) = e. Поэтому список охватывает всё E. Под номером 7 стоит 2·7 = 14. У числа 24 номер 24/2 = 12.</p>
+<p>Все элементы E лежат в ℕ₀, а 1 лежит только в ℕ₀. Значит, E есть собственное подмножество ℕ₀. Биекция между ними даёт <span class="f">‖E‖ = ‖ℕ₀‖ = ω</span>.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>ω</b> мощность множества натуральных чисел</span><span class="sym-i"><b>E ⊆ ℕ₀</b> все элементы E входят в ℕ₀</span></div>
+</div>
+<p>В определении 7.1 бесконечность означает, что множество равномощно своему собственному подмножеству. Для ℕ₀ таким подмножеством оказалось E. В обычной теории множеств с аксиомой выбора это равносильно привычному определению бесконечного множества из пятого семинара.</p>
+</section>
+
+<section class="block" id="b1">
+<div class="block-head"><span class="mins">10–23 мин</span><h2>2. Нумеруем целые числа</h2></div>
+<p>В список целых надо уместить и положительные числа, и отрицательные. После нуля будем писать числа парами по модулю. Сначала −1, 1, потом −2, 2, затем −3, 3. Так каждый шаг приближает нас к любому заранее выбранному целому числу.</p>
+<div class="say"><p class="line">Мало сказать, что список бесконечный. Для заданного числа назовите его номер. Тогда видно, что число действительно встретится и мы не будем искать его бесконечно.</p></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 2</span><span class="ex-title">Обратный ход для целого числа</span><span class="ex-how">5 мин</span></div>
+<p>Пронумеруйте <span class="f">0, −1, 1, −2, 2, −3, 3, …</span> с нуля. Что стоит под номером 7? Какие номера у 5 и −5? Объясните, почему такая нумерация доказывает счётность ℤ.</p>
+<div class="ans">
+<p>Нуль занимает место 0. Для каждого k ≥ 1 очередная пара имеет вид −k, k. Число −k стоит на месте 2k−1, а число k сразу следом на месте 2k. При k = 4 перед 4 стоит −4 с номером 7. При k = 5 получаем номер 10 для 5 и номер 9 для −5.</p>
+<p>По номеру тоже можно восстановить число. При n = 0 получаем 0. Для положительного чётного n берём n/2. Для нечётного n берём −(n+1)/2. Значит, каждый номер использован, а у каждого целого числа ровно свой номер. Получили <span class="f">‖ℤ‖ = ω</span>, как в предложении 7.2.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>ℤ</b> все целые числа, включая нуль и отрицательные</span><span class="sym-i"><b>2k−1</b> место числа −k в этом списке</span></div>
+</div>
+<p>Конечный набор тоже можно пронумеровать. Например, пять предметов займут места от 0 до 4, а свободные номера начнутся с 5. Для счётности по определению 7.1 нужны все номера из ℕ₀, использованные без повторов. Поэтому конечные множества здесь в число счётных не входят.</p>
+</section>
+
+<section class="block" id="b2">
+<div class="block-head"><span class="mins">23–39 мин</span><h2>3. Нумеруем пары и дроби</h2></div>
+<p>Нарисуем таблицу пар (i,j), где обе координаты берутся из ℕ₀. Если начать с первого ряда и идти вдоль него, до следующего ряда не добраться. Обойдём таблицу по диагоналям. Сначала возьмём пары с суммой координат 0, затем с суммой 1 и так далее. Каждая такая диагональ конечна.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 3</span><span class="ex-title">Номер пары на диагонали</span><span class="ex-how">6 мин</span></div>
+<p>Пронумеруйте пары из ℕ₀² с нуля. Диагонали идут по возрастанию суммы <span class="f">s=i+j</span>. Внутри каждой диагонали увеличивайте i от 0 до s. Найдите номер (2,1) и пару под номером 10. Почему ни одна пара не пропадёт?</p>
+<div class="ans">
+<div class="board" data-tag="Диагонали по сумме"><pre>s = 0    0 → (0,0)
+s = 1    1 → (0,1)    2 → (1,0)
+s = 2    3 → (0,2)    4 → (1,1)    5 → (2,0)
+s = 3    6 → (0,3)    7 → (1,2)    8 → (2,1)    9 → (3,0)
+s = 4   10 → (0,4)   11 → (1,3)   12 → (2,2)   13 → (3,1)   14 → (4,0)</pre></div>
+<p>У пары (2,1) сумма 3. До неё уже пройдены диагонали 0, 1 и 2. В них 1+2+3 = 6 пар. В диагонали 3 пара (2,1) идёт со смещением на 2 от первого места, поэтому её номер 6+2 = 8. Номер 10 открывает диагональ 4. В первой паре этой диагонали i = 0, значит, это (0,4).</p>
+<p>Для произвольной пары (i,j) её сумма s сразу указывает нужную диагональ. До неё ровно 1+2+…+s пар, при s = 0 их нет. Внутри диагонали смещение равно i. Получаем <span class="f">номер(i,j) = s(s+1)/2 + i</span>. Сумма и первая координата определяют пару однозначно. Каждая пара встретится после конечного числа шагов и получит свой номер. Следующая диагональ начинается сразу после предыдущей, поэтому занят каждый номер. Поэтому <span class="f">‖ℕ₀²‖ = ω</span> (предложение 7.3).</p>
+</div>
+<div class="sym"><span class="sym-i"><b>ℕ₀²</b> все упорядоченные пары из ℕ₀</span><span class="sym-i"><b>s</b> сумма координат, по которой выбираем диагональ</span></div>
+</div>
+<p>Этот способ работает и для двух счётных множеств. Сначала берём номера их элементов, затем нумеруем пары номеров. Для тройки можно свернуть первые две координаты в один номер и соединить его с номером третьей. То же действие повторяется для любого фиксированного числа координат k ≥ 1 (предложение 7.4).</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 4</span><span class="ex-title">Один номер для каждой дроби</span><span class="ex-how">5 мин</span></div>
+<p>Обозначим через ℚ множество рациональных чисел. Для каждого рационального числа возьмём его несократимую запись <span class="f">p/q, p,q ∈ ℤ, q ≥ 1</span>. Замените p его номером из упражнения 2, а q числом q−1. Объясните, почему пары дают вложение ℚ в ℕ₀². Какую пару получим для −6/8? Как получить вложение в обратную сторону для сравнения с ℕ₀?</p>
+<div class="ans">
+<p>Положительный знаменатель и сокращение дают единственную запись. Например, −6/8 сокращается до −3/4. У числа −3 номер 5, а 4−1 = 3, так что получаем пару (5,3).</p>
+<p>По первому номеру можно восстановить числитель. Прибавив ко второй координате 1, узнаем знаменатель. Если у двух рациональных чисел совпали пары, совпадут и их несократимые дроби. Это инъекция в ℕ₀². Упражнение 3 превращает пары в номера, поэтому есть инъекция ℚ → ℕ₀.</p>
+<p>В другую сторону каждому n из ℕ₀ сопоставляем рациональное число n/1. Это инъекция ℕ₀ → ℚ. По теореме Кантора–Бернштейна <span class="f">‖ℚ‖ = ‖ℕ₀‖ = ω</span>. Между любыми двумя разными рациональными числами есть ещё одно, например их среднее. Всё равно каждую дробь можно поставить в список.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>p/q</b> сокращённая дробь с положительным целым знаменателем</span><span class="sym-i"><b>ℚ</b> все рациональные числа</span></div>
+</div>
+</section>
+
+<section class="block" id="b3">
+<div class="block-head"><span class="mins">39–53 мин</span><h2>4. Конечные слова и подмножества</h2></div>
+<p>Возьмём алфавит <span class="f">A = {a₀,a₁,a₂,…}</span>. Слово состоит из нескольких букв, причём буквы можно повторять. Например, a₁a₀a₁ имеет длину 3. Через A* обозначим множество всех конечных слов вместе с пустым словом ε. Чтобы начать нумерацию, нужно за один этап успевать выписать конечное число слов. Если брать целиком все слова длины 1, этап бы никогда не закончился.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 5</span><span class="ex-title">Как выписать все конечные слова</span><span class="ex-how">5 мин</span></div>
+<p>Разбейте слова на группы по числу <span class="f">t = длина слова + сумма индексов букв</span>. Для пустого слова обе части равны 0. Выпишите группы t = 0, 1, 2, 3. Объясните, почему по этому правилу можно пронумеровать весь A*.</p>
+<div class="ans">
+<p>Внутри группы сначала берём короткие слова. При равной длине сравниваем индексы слева направо. Как только найдём разные индексы, первым ставим слово с меньшим индексом.</p>
+<div class="board" data-tag="Первые группы слов"><pre>t = 0    ε
+t = 1    a₀
+t = 2    a₁, a₀a₀
+t = 3    a₂, a₀a₁, a₁a₀, a₀a₀a₀</pre></div>
+<p>При t = 3 слово из одной буквы требует индекс 2. Для двух букв индексы должны дать в сумме 1. Подходят (0,1) и (1,0). Для трёх букв сумма индексов 0, поэтому все буквы a₀. Слова большей длины в эту группу не попадут.</p>
+<p>При любом t длина слова и каждый индекс не превосходят t. В группе поэтому конечное число вариантов. Любое конечное слово имеет своё число t и встретится в своей группе ровно один раз. Группы можно выписывать последовательно, раздавая номера с нуля без пропусков. Список бесконечен хотя бы из-за односимвольных слов, поэтому <span class="f">‖A*‖ = ω</span> (предложение 7.5).</p>
+</div>
+<div class="sym"><span class="sym-i"><b>ε</b> слово из нуля букв</span><span class="sym-i"><b>A*</b> все конечные слова из букв A</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 6</span><span class="ex-title">Как записать подмножество одним словом</span><span class="ex-how">4 мин</span></div>
+<p>Пусть <span class="f">ρ<sub>f</sub>(A)</span> состоит из всех конечных подмножеств счётного A. Запишите {a₃,a₀,a₇} одним словом, расположив индексы по возрастанию. Как записывается ∅? Почему получается <span class="f">‖ρ<sub>f</sub>(A)‖ = ω</span>?</p>
+<div class="ans">
+<p>После сортировки получаем a₀a₃a₇. Для пустого множества получаем пустое слово ε. По слову можно восстановить исходное подмножество, просто собрав все его буквы. Поэтому разные конечные подмножества дают разные слова. Это инъекция в счётное A*.</p>
+<p>В другую сторону каждому a сопоставляем одноэлементное множество {a}. Получаем инъекцию из A в ρ<sub>f</sub>(A). Из двух вложений следует равная мощность. Для семейства ρ(A), где разрешены все подмножества, теорема Кантора из пятого семинара даёт <span class="f">‖ρ(A)‖ &gt; ‖A‖ = ω</span>.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>ρ<sub>f</sub>(A)</b> только конечные подмножества A</span><span class="sym-i"><b>ρ(A)</b> все подмножества A</span></div>
+</div>
+<details>
+<summary>Преподавателю. Почему можно сдвинуть цепочку</summary>
+<p>По определению 7.1 для бесконечного A есть биекция h из A в собственное подмножество B. Возьмём a₀ за пределами B и положим aₙ₊₁ = h(aₙ). Если бы два члена цепочки совпали, инъективность h позволила бы отменять шаги с обеих сторон. В конце мы получили бы a₀ = aₖ для некоторого k ≥ 1. Это невозможно, потому что a₀ за пределами B, а каждый aₖ с k ≥ 1 лежит в B. Получили счётное подмножество, как в 7.9.</p>
+<p>Чтобы удалить один элемент, перенумеруем цепочку так, чтобы этот элемент занял первое место. Если его там ещё нет, просто поставим его в начало. Каждый элемент цепочки перейдёт в следующий, а остальные элементы A останутся на месте. Получается биекция на A без первого элемента. Конечное число удалений выполняется по одному. Добавление конечного числа элементов работает в обратную сторону. Это выводы 7.10–7.12. Тот же способ группировки из упражнения 5 даёт нумерацию всех конечных записей над счётным алфавитом. В 7.6 среди примеров таких записей есть программы и многочлены с целыми коэффициентами.</p>
+</details>
+</section>
+
+<section class="block" id="b4">
+<div class="block-head"><span class="mins">53–66 мин</span><h2>5. Сколько чисел на отрезке и на прямой?</h2></div>
+<p>Возьмём два открытых интервала, один покороче, другой подлиннее. У каждой точки первого интервала есть своё место во втором. Например, точка на четверти пути от левого конца перейдёт в точку на четверти пути от левого конца. Длину интервала можно изменить и при этом сохранить пары один к одному.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 7</span><span class="ex-title">Растянуть интервал</span><span class="ex-how">4 мин</span></div>
+<p>Постройте биекцию из (2,6) в (−3,5) вида f(x)=kx+b. Найдите образ точки 3 и точку первого интервала, которая переходит в 1.</p>
+<div class="ans"><p>Сначала вычитаем из x левый конец 2. Получаем расстояние от левого края. Длина первого интервала равна 4, второго равна 8, поэтому удваиваем расстояние и отсчитываем его от −3. Получаем <span class="f">f(x)=−3+2(x−2)=2x−7</span>. Например, 3 отстоит от 2 на 1, значит, его образ отстоит от −3 на 2 и равен −1.</p><p>Чтобы найти исходную точку по её образу y, идём в обратном порядке. Отнимаем −3, делим на 2, прибавляем 2. Получаем <span class="f">x=2+(y+3)/2</span>. Для y=1 выходит x=4. Для любого −3&lt;y&lt;5 обратная формула даёт ровно одно x между 2 и 6. Так проверяем, что пары покрывают оба интервала без повторов.</p></div>
+<div class="sym"><span class="sym-i"><b>(a,b)</b> числа строго между a и b</span><span class="sym-i"><b>образ точки x</b> значение f(x)</span></div></div>
+<p>Интервал (0,1) можно растянуть на всю числовую прямую. Формула <span class="f">t(x)=tan(π(x−1/2))</span> сначала переводит x в угол между −π/2 и π/2. На этом промежутке тангенс строго возрастает и принимает каждое действительное значение ровно один раз. Любому y∈ℝ соответствует <span class="f">x=1/2+arctan(y)/π</span>. Если добавить к открытому интервалу один или оба конца, мощность сохранится. Мы добавляем конечное число точек к бесконечному множеству, как в §7.1. Пишем <span class="f">‖(0,1)‖=‖ℝ‖=c</span>. Мощность c называют <b>континуумом</b> (7.13–7.14).</p>
+
+<div class="note"><p>Одно число иногда имеет две десятичные записи, например <span class="f">0,5000…=0,4999…</span>. Договоримся всегда брать запись без бесконечного хвоста из девяток. У конечной дроби дописываем нули. С этой договорённостью разные записи означают разные числа.</p></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 8</span><span class="ex-title">Число, пропущенное списком</span><span class="ex-how">5 мин</span></div>
+<p>Представьте начало списка чисел из (0,1). В нём идут 0,1423…, 0,3715…, 0,8516…, 0,2394…. Строки и места после запятой нумеруем с 1. В строке i возьмите i-ю цифру после запятой. Выберите для нового числа цифру 2, если взяли 1. В остальных случаях выберите 1. Выпишите первые четыре цифры нового числа и объясните, чем оно отличается от каждого из четырёх исходных.</p>
+<div class="ans"><p>Записываем по одному исходному числу в строку. В строке 1 смотрим первую цифру, в строке 2 вторую, затем продолжаем по тому же правилу. Выделим просмотренные цифры жирным. В последнем столбце пишем цифру для нового числа.</p>
+<div class="table-wrap"><table class="truth"><thead><tr><th scope="col">Строка i</th><th scope="col">Число в списке</th><th scope="col">Цифра на месте i</th><th scope="col">Новая цифра</th></tr></thead><tbody>
+<tr><td>1</td><td>0,<b>1</b>423…</td><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>0,3<b>7</b>15…</td><td>7</td><td>1</td></tr>
+<tr><td>3</td><td>0,85<b>1</b>6…</td><td>1</td><td>2</td></tr>
+<tr><td>4</td><td>0,239<b>4</b>…</td><td>4</td><td>1</td></tr>
+</tbody></table></div>
+<p>Получается начало <span class="f">0,2121…</span>. С первым числом оно расходится на первой цифре, 2 вместо 1. Со вторым есть разница на второй цифре, 1 вместо 7. На третьем месте у нас 2 вместо 1 у третьего числа, а на четвёртом 1 вместо 4 у четвёртого. На доске заполните первую строку вместе с группой. Остальные строки студенты могут заполнить сами.</p></div>
+<div class="sym"><span class="sym-i"><b>диагональ списка</b> первые, вторые, третьи цифры в строках с этими же номерами</span></div></div>
+<div class="key"><p><b>Почему список всех чисел невозможен (7.15).</b> Четыре строки показывают приём на примере. Теперь допустим, что в бесконечном списке есть все числа из (0,1), и запишем их без хвостов из девяток. Для каждого i построим i-ю цифру нового числа по тому же правилу. У него будут только цифры 1 и 2, поэтому оно лежит в (0,1) и тоже записано без хвоста из девяток. В строке с любым номером i у числа из списка другая i-я цифра. Значит, новое число пропущено. Так ломается любая попытка пронумеровать весь интервал. Вложение ℕ₀ в ℝ есть, а биекция невозможна, поэтому <span class="f">‖ℕ₀‖&lt;‖ℝ‖</span>, то есть <span class="f">ω&lt;c</span>.</p></div>
+</section>
+
+<section class="block" id="b5">
+<div class="block-head"><span class="mins">66–78 мин</span><h2>6. Как записать множество или пару одним числом?</h2></div>
+<p>Когда сравниваем два бесконечных множества, иногда проще найти две инъекции. Важно, чтобы в каждом направлении разные входы давали разные результаты. Это и проверим в задачах ниже. В обозначении <span class="f">ρ(ℕ₀)</span> речь идёт обо всех подмножествах ℕ₀, в том числе о бесконечных.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 9</span><span class="ex-title">Подмножество в цифрах</span><span class="ex-how">5 мин</span></div>
+<p>Для A={0,2,4} выпишите десятичный код 0,1b₀b₁b₂…, где bₙ равно 1 при n∈A и равно 0 иначе. Для вложения из (0,1) в ρ(ℕ₀) берём двоичную запись числа без бесконечного хвоста из единиц. Включаем в подмножество те номера, на которых стоит 1. Первую цифру после запятой считаем цифрой с номером 0. Примените правило к числу 5/8=1/2+1/8. Объясните, почему оба правила дают инъекции.</p>
+<div class="ans"><p>Начальную 1 ставим всегда, чтобы код пустого множества тоже лежал в (0,1). Для A={0,2,4} получаем b₀=1, b₁=0, b₂=1, b₃=0, b₄=1, дальше нули. Десятичный код равен <span class="f">0,110101000…</span>. Он больше нуля и меньше 1. Если два подмножества различаются по числу n, их коды различаются по цифре bₙ. Код состоит из нулей и единиц, поэтому у него нет хвоста из девяток.</p><p>Теперь читаем двоичную дробь. Для каждого числа фиксируем запись без бесконечного хвоста из единиц. У конечной двоичной дроби дописываем нули, как с девятками в десятичной записи. Поскольку <span class="f">5/8=1/2+1/8=0,101000…₂</span>, единицы стоят на первом и третьем местах, значит, получаем <span class="f">{0,2}</span>. По полученному множеству все цифры можно восстановить, так что разные числа дадут разные множества.</p><p>Получили инъекцию из ρ(ℕ₀) в (0,1) и инъекцию из (0,1) в ρ(ℕ₀). По теореме Кантора–Бернштейна мощности равны. Тогда <span class="f">‖ρ(ℕ₀)‖=‖ℝ‖=c</span> (7.21).</p></div>
+<div class="sym"><span class="sym-i"><b>ρ(ℕ₀)</b> все подмножества ℕ₀</span><span class="sym-i"><b>₂</b> число записано в двоичной системе</span></div></div>
+
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 10</span><span class="ex-title">Две дроби в одной записи</span><span class="ex-how">5 мин</span></div>
+<p>Возьмите x=0,314 и y=0,27. Допишите нули. Постройте десятичную дробь, выписывая сначала первую цифру x, затем первую цифру y, потом вторую цифру x, вторую цифру y и так далее. Как вернуть исходную пару? Почему то же правило даёт инъекцию (0,1)²→(0,1), если использовать записи без хвоста из девяток? Для вложения в другую сторону зафиксируйте вторую координату. Вспомните биекцию (0,1)→ℝ и сравните мощности ℝ и ℝ².</p>
+<div class="ans"><p>Чередуем цифры 3 и 2, затем 1 и 7, затем 4 и 0. Дальше идут нули. Получаем <span class="f">0,32174000…</span>. На нечётных местах стоят цифры x, на чётных цифры y. Читаем эти места раздельно и восстанавливаем 0,314000… и 0,270000….</p><p>Для произвольных x и y из (0,1) берём записи без хвостов из девяток. У результата такого хвоста тоже нет. Иначе после некоторого места все цифры в обеих исходных дробях равнялись бы 9. Результат лежит между 0 и 1, потому что среди его цифр есть ненулевые и он не состоит из одних девяток. Раз по цифрам можно однозначно восстановить пару, получилась инъекция <span class="f">(0,1)²→(0,1)</span>.</p><p>В другую сторону берём точку x и дописываем вторую координату 1/2. Правило <span class="f">x↦(x,1/2)</span> даёт инъекцию (0,1)→(0,1)², ведь первая координата сохраняет x. По теореме Кантора–Бернштейна мощности квадрата и интервала равны. Применяя биекцию t из предыдущего блока к каждой координате, получаем биекцию между (0,1)² и ℝ². Значит, <span class="f">‖ℝ²‖=‖ℝ‖=c</span> (7.19–7.20).</p></div>
+<div class="sym"><span class="sym-i"><b>ℝ²</b> множество всех пар действительных чисел</span><span class="sym-i"><b>x↦(x,1/2)</b> у разных x разные первые координаты</span></div></div>
+
+<details><summary>Для преподавателя. Какие ещё примеры даёт §7.2?</summary>
+<p>Действительное число алгебраическое, если оно корень ненулевого многочлена с рациональными коэффициентами. Например, √2 подходит для многочлена x²−2. Остальные действительные числа называют трансцендентными. Домножив на общий знаменатель, можно брать многочлены с целыми коэффициентами. Их можно перечислить как конечные слова из целых чисел. У каждого ненулевого многочлена конечное число корней, поэтому все корни можно перечислить, пропуская повторы. Рациональных чисел среди них уже бесконечно много. Значит, алгебраические числа счётны. Если бы мощность трансцендентных чисел тоже была строго меньше c, то по 7.18 объединение двух этих множеств имело бы мощность меньше c. Объединение равно ℝ, поэтому мощность трансцендентных чисел равна c (7.16–7.18).</p>
+<p>Континуум-гипотеза утверждает, что между ω и c нет промежуточной мощности. Обобщённая гипотеза говорит то же самое для мощности любого бесконечного B и мощности ρ(B). В обычной аксиоматике множеств с аксиомой выбора, ZFC, ни одна из этих гипотез не следует из аксиом и не опровергается ими, если ZFC непротиворечива. Об этом результате можно прочитать в <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC221287/">статье Пола Коэна</a>.</p>
+</details>
+</section>
+
+<section class="block" id="b6">
+<div class="block-head"><span class="mins">78–87 мин</span><h2>7. Сколько элементов и в каком порядке</h2></div>
+<p>Запишем натуральные числа с нуля по возрастанию. У этого порядка есть начало, а последнего элемента нет. Теперь поставим после всех натуральных чисел ещё один элемент ★. Начало прежнее, зато появился последний элемент. Оба множества счётны. Их порядок устроен по-разному.</p>
+<p><b>Ординал</b> описывает вид линейного порядка, в котором у любого непустого подмножества есть первый элемент. Порядок натуральных обозначают <span class="f">ω</span>, порядок с добавленным в конец элементом обозначают <span class="f">ω+1</span>. Здесь ω+1 означает «один элемент после всех натуральных». Натурального номера, который идёт после всех остальных, нет.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 11</span><span class="ex-title">Номер для нового элемента</span><span class="ex-how">3 мин</span></div>
+<p>В порядке ω+1 элементы идут так: 0,1,2,…,★. Пронумеруйте это множество натуральными с нуля. Сохраняет ли ваша нумерация исходный порядок? Можно ли подобрать другую биекцию, которая его сохраняет?</p>
+<div class="ans"><p>Номер 0 отдадим ★. Каждому прежнему n дадим номер n+1. Свободных номеров нет. По номеру 0 находим ★, по любому номеру k&gt;0 находим k−1. Значит, <span class="f">‖ω+1‖=‖ω‖</span>.</p><p>В исходном порядке ★ последний. В новой нумерации у него первый номер. Ни одна биекция с сохранением порядка не подойдёт. При такой биекции последний элемент должен перейти в последний, а у натуральных последнего нет.</p></div>
+<div class="sym"><span class="sym-i"><b>ω+1</b> порядок натуральных с одним элементом в конце</span></div></div>
+<p><b>Кардинал</b> отвечает на вопрос о размере множества. По определению 7.26 это первый ординал данной мощности. Все конечные ординалы и ω являются кардиналами. У ω+1 уже есть более ранний ординал той же мощности, поэтому ω+1 кардиналом не является.</p>
+<div class="ex"><div class="ex-head"><span class="ex-no">Упр. 12</span><span class="ex-title">Есть ли шаг прямо перед этим?</span><span class="ex-how">3 мин</span></div>
+<p>Укажите, какие из 3, ω, ω+1 получаются добавлением одного элемента к предыдущему ординалу. Какие из них кардиналы?</p>
+<div class="ans"><p>У 3 есть предшественник 2, а у ω+1 предшественник ω. Такие ординалы называются <b>непредельными</b> (7.23). У ω такого предшественника нет. Любой конечный номер k имеет следующий номер k+1, который всё ещё находится до ω. Значит, ω предельный.</p><p>Кардиналы здесь 3 и ω. До 3 идут порядки с меньшим числом элементов, а до ω есть только конечные порядки. У ω+1 мощность та же, что у ω, поэтому первый ординал этой мощности уже был.</p></div>
+<div class="sym"><span class="sym-i"><b>предельный</b> ординал без непосредственного предшественника</span></div></div>
+<details><summary>Преподавателю. Запись ординалов в пособии</summary><p>Конечные ординалы строят как множества меньших ординалов. Начинают с 0=∅, затем 1={0}, 2={0,1}, 3={0,1,2}. Для ординалов α&lt;β равносильно α∈β (7.24). По определению 7.23 у 0 тоже нет предшественника, поэтому по формулировке пособия он предельный.</p><p>Две копии ω подряд образуют ω+ω. На стр. 79 этот порядок обозначен 2ω. В современной записи это ω·2. Порядок множителей важен. Если ставить по два элемента на каждое натуральное место, получится 2·ω=ω. Его элементы можно пронумеровать чётными номерами для первой копии и нечётными для второй. Добавление любого конечного числа элементов к ω тоже сохраняет мощность. Если бы бесконечный кардинал имел вид β+1, его бесконечный предшественник β уже имел бы ту же мощность по 7.12. Это противоречит определению кардинала. Поэтому любой бесконечный кардинал предельный (7.28).</p></details>
+</section>
+
+<section class="block" id="b7"><div class="block-head"><span class="mins">87–90 мин</span><h2>Проверка словами</h2></div>
+<ol><li>Почему перечисление пар по сумме координат доберётся до любой пары?</li><li>Как выбрать цифру, чтобы новое число отличалось от числа на выбранной строке?</li><li>Почему у ω и ω+1 одна мощность, хотя порядки различаются?</li></ol>
+<details><summary>Короткие ответы для преподавателя</summary><p>1. У каждой пары конечная сумма, а до слоя с этой суммой идёт конечное число пар. 2. Смотрим на цифру, номер которой совпадает с номером строки. Если там 1, ставим 2. В остальных случаях ставим 1. 3. Оба множества можно пронумеровать натуральными, но только в ω+1 есть последний элемент.</p></details></section>
+
+<section class="block" id="spare"><div class="block-head"><span class="mins">резерв, вне 90 минут</span><h2>Дополнительные задачи</h2></div>
+<details><summary>Открыть четыре задачи с решениями</summary>
+<div class="ex"><div class="ex-head"><span class="ex-no">З1</span><span class="ex-title">Нумерация трёх координат</span></div><p>Докажите, что ℕ₀³ счётно. Используйте известную биекцию P: ℕ₀²→ℕ₀.</p><div class="ans"><p>Сначала кодируем пару (a,b) одним номером P(a,b). Затем кодируем пару из этого номера и c. Получаем <span class="f">(a,b,c)↦P(P(a,b),c)</span>. По полученному номеру восстанавливаем внешнюю пару, потом по её первой координате восстанавливаем a и b. Обе операции обратимы для любого номера, значит, это биекция.</p></div><div class="sym"><span class="sym-i"><b>ℕ₀³</b> все тройки из неотрицательных целых</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З2</span><span class="ex-title">Две точки на краях</span></div><p>Постройте биекцию [0,1]→(0,1). Возьмите точки t<sub>n</sub>=1/(n+2) при n∈ℕ₀. Сохраните все внутренние точки вне этого списка.</p><div class="ans"><p>Переводим 0 в t<sub>0</sub>, а 1 в t<sub>1</sub>. Точку t<sub>n</sub> переводим в t<sub>n+2</sub>. Остальные точки оставляем на месте. В списке t<sub>n</sub> первые два места заняты концами отрезка, остальные места заняты сдвинутыми точками. У каждого результата ровно один прообраз. Все результаты лежат в (0,1), и каждая его точка достигнута.</p></div><div class="sym"><span class="sym-i"><b>t<sub>n</sub>↦t<sub>n+2</sub></b> сдвиг на два места</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З3</span><span class="ex-title">Номера для двух копий ω</span></div><p>Элементы порядка ω+ω записаны парами (i,n), где i∈{0,1}, n∈ℕ₀. Весь блок с i=0 расположен перед блоком с i=1. Проверьте биекцию (i,n)↦2n+i. Какому элементу в исходном порядке соответствует первый нечётный номер?</p><div class="ans"><p>По чётности номера находим i. Из 2n+i находим n, вычитая i и деля на 2. Любой номер так разбирается единственным способом, поэтому это биекция. Номер 1 получает (1,0), первый элемент второго блока. В исходном порядке он идёт после всех элементов первого блока, хотя его новый номер стоит между 0 и 2.</p></div><div class="sym"><span class="sym-i"><b>ω+ω</b> две последовательные копии порядка натуральных</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">З4</span><span class="ex-title">Что меняется при удалении счётного набора</span></div><p>Пусть B⊆ℝ счётно. Докажите, что ℝ\B имеет мощность континуума. Используйте теорему 7.18 о мощности объединения.</p><div class="ans"><p>По включению <span class="f">‖ℝ\B‖≤‖ℝ‖</span>. Допустим, это строгое неравенство. У B мощность тоже строго меньше ‖ℝ‖ по теореме 7.15. По 7.18 объединение двух таких множеств имеет мощность меньше ‖ℝ‖. Но <span class="f">(ℝ\B)∪B=ℝ</span>. Противоречие, значит, <span class="f">‖ℝ\B‖=‖ℝ‖</span>. Так же можно объяснить мощность множества трансцендентных чисел после проверки счётности алгебраических.</p></div><div class="sym"><span class="sym-i"><b>ℝ\B</b> действительные числа, оставшиеся после удаления B</span></div></div>
+</details></section>
+
+<section class="block" id="slovar"><div class="block-head"><h2>Памятка обозначений</h2></div><details><summary>Показать обозначения</summary><p><b>ℕ₀={0,1,2,…}</b>, натуральные с нулём. <b>ℤ</b>, все целые числа. <b>ℚ</b>, все рациональные числа. <b>ℝ</b>, все действительные числа. <b>‖A‖</b>, мощность множества A. Запись <b>‖A‖=ω</b> означает, что A счётно. Запись <b>‖A‖=c</b> означает, что A имеет мощность континуума.</p><p><b>ρ(A)</b>, все подмножества A. <b>ρ<sub>f</sub>(A)</b>, только конечные подмножества A. <b>A*</b>, все конечные слова из букв A. Пустое слово имеет длину 0. <b>A×B</b>, все пары с первой координатой из A и второй из B. <b>ω+1</b> как ординал задаёт порядок с одним элементом после всех натуральных.</p></details></section>
+
+<section class="block" id="homework" aria-labelledby="homework-title"><div class="block-head"><span class="mins">после занятия</span><h2 id="homework-title">Домашнее задание с ответами</h2><p>Сначала решите задачи самостоятельно. Затем сравните свои шаги с разбором.</p></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д1</span><span class="ex-title">Пара под номером 17</span></div><p>Нумеруем пары (i,j) из ℕ₀² с нуля по возрастанию суммы i+j. Внутри каждой диагонали i растёт. Какой номер у (3,1)? Какая пара получила номер 17?</p><div class="ans"><p>У пары (3,1) сумма 4. Диагонали с суммой от 0 до 3 содержат 1+2+3+4=10 пар. На своей диагонали (3,1) идёт со смещением 3 от начала, так что номер 10+3=13.</p><p>Диагональ суммы 4 занимает номера 10–14, а диагональ суммы 5 занимает номера 15–20. У номера 17 смещение 17−15=2. Значит, i=2, а j=5−2=3. Получили <span class="f">(2,3)</span>.</p></div><div class="sym"><span class="sym-i"><b>смещение</b> число мест от начала диагонали</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д2</span><span class="ex-title">Четыре строки диагонали</span></div><p>Первые четыре числа списка имеют записи 0,1234…, 0,7100…, 0,0910…, 0,2223…. Все записи берём без бесконечного хвоста из девяток. Новая цифра равна 2, если исходная диагональная цифра равна 1, и 1 в остальных случаях. Найдите первые четыре цифры нового числа. Укажите, с какой цифрой каждой строки оно расходится.</p><div class="ans"><p>Первая цифра первой строки равна 1, ставим 2. Вторая цифра второй строки равна 1, ставим 2. Третья цифра третьей строки равна 1, ставим 2. Четвёртая цифра четвёртой строки равна 3, ставим 1. Новое число начинается с <span class="f">0,2221…</span>. С каждой из четырёх строк оно расходится на позиции, равной номеру строки.</p><p>Эти четыре шага проверяют первые четыре числа. Для всего списка ту же проверку выполняем для каждого номера.</p></div><div class="sym"><span class="sym-i"><b>диагональная цифра</b> цифра на позиции с номером своей строки</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д3</span><span class="ex-title">Перенести интервал</span></div><p>Постройте биекцию (−2,2)→(4,10) вида f(x)=kx+b. Какие значения получат 0 и 1? Найдите прообраз 7.</p><div class="ans"><p>Длина первого интервала равна 4, длина второго равна 6. Увеличиваем расстояние от левого края в 6/4 раза. После этого прибавляем левую границу второго интервала. Получаем <span class="f">f(x)=4+(3/2)(x+2)=7+3x/2</span>. При −2&lt;x&lt;2 значение лежит строго между 4 и 10.</p><p>Обратное правило <span class="f">x=2(y−7)/3</span> при 4&lt;y&lt;10 даёт ровно один x внутри первого интервала. Значит, f является биекцией. Подстановка даёт f(0)=7 и f(1)=17/2. Прообраз 7 равен 0.</p></div><div class="sym"><span class="sym-i"><b>линейное преобразование</b> растягиваем интервал и переносим левый край</span></div></div>
+<div class="ex"><div class="ex-head"><span class="ex-no">Д4</span><span class="ex-title">Два новых элемента в конце</span></div><p>К натуральным числам в обычном порядке дописали ★ и ◆ после всех чисел, причём ★ идёт перед ◆. Назовите ординал и пронумеруйте его элементы натуральными с нуля. Является ли он кардиналом?</p><div class="ans"><p>Получился порядок <span class="f">ω+2</span>. Номер 0 даём ★, номер 1 даём ◆, а для прежнего n берём номер n+2. По номерам 0 и 1 находим новые элементы. По k≥2 возвращаем n=k−2. Это биекция с ℕ₀.</p><p>У более раннего ординала ω та же мощность. Поэтому ω+2 кардиналом не является.</p></div><div class="sym"><span class="sym-i"><b>ω+2</b> порядок натуральных с двумя последними элементами</span></div></div>
+</section>
+<footer>Д. Е. Пальчунов. Математическая логика и теория алгоритмов. Ч. 1. НГУ, ФИТ, 2016. Глава 7, стр. 72–80. Упражнения составлены для семинара.
+<p style="margin-top:12px"><a class="btnlink" href="seminar-5.html">К пятому семинару</a></p></footer></div>
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "sem6-answers-hidden";
+  var ansBtn = document.getElementById("ans");
+  var hidden = false;
+  try { hidden = localStorage.getItem(LS_KEY) === "1"; } catch(e){}
+
+  function applyAnswers(){
+    var list = document.querySelectorAll(".ans");
+    for (var i=0;i<list.length;i++){ list[i].hidden = hidden; }
+    ansBtn.setAttribute("aria-pressed", hidden ? "true" : "false");
+    ansBtn.textContent = hidden ? "Показать разборы" : "Скрыть разборы";
+  }
+  ansBtn.addEventListener("click", function(){
+    hidden = !hidden;
+    try { localStorage.setItem(LS_KEY, hidden ? "1" : "0"); } catch(e){}
+    applyAnswers();
+  });
+  applyAnswers();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("#rail a"));
+  var tEl = document.getElementById("t");
+  var stateEl = document.getElementById("tstate");
+  var nowEl = document.getElementById("now");
+  var goBtn = document.getElementById("go");
+  var rsBtn = document.getElementById("rs");
+  var started = null, accrued = 0, tick = null;
+
+  function elapsedMs(){ return accrued + (started ? Date.now() - started : 0); }
+
+  function pad(n){ return (n<10?"0":"") + n; }
+
+  function render(){
+    var ms = elapsedMs();
+    var total = Math.floor(ms/1000);
+    var m = Math.floor(total/60), s = total%60;
+    tEl.textContent = pad(m) + ":" + pad(s);
+    var live = null;
+    for (var i=0;i<links.length;i++){
+      var a = links[i];
+      var st = +a.dataset.start, en = +a.dataset.end;
+      a.classList.remove("live","done");
+      if (started || accrued){
+        if (m >= en) a.classList.add("done");
+        else if (m >= st) { a.classList.add("live"); live = a; }
+      }
+    }
+    if (live){
+      nowEl.textContent = "сейчас: " + live.textContent.replace(/^\d+-\d+/, "").trim() +
+        "  ·  до конца блока " + (+live.dataset.end - m) + " мин";
+    } else if (started || accrued){
+      nowEl.textContent = m >= 90 ? "пара окончена" : "";
+    } else {
+      nowEl.textContent = "";
+    }
+  }
+
+  goBtn.addEventListener("click", function(){
+    if (started){
+      accrued = elapsedMs(); started = null;
+      clearInterval(tick); tick = null;
+      goBtn.textContent = "Продолжить";
+      stateEl.textContent = "пауза";
+    } else {
+      started = Date.now();
+      tick = setInterval(render, 1000);
+      goBtn.textContent = "Пауза";
+      stateEl.textContent = "идёт пара";
+    }
+    render();
+  });
+
+  rsBtn.addEventListener("click", function(){
+    started = null; accrued = 0;
+    if (tick){ clearInterval(tick); tick = null; }
+    goBtn.textContent = "Старт";
+    stateEl.textContent = "пара не начата";
+    render();
+  });
+
+  render();
+})();
+
+(function(){
+  "use strict";
+  var KEY = "sem6-theme";
+  var btn = document.getElementById("theme");
+  if(!btn) return;
+  var cur = null;
+  try { cur = localStorage.getItem(KEY) || null; } catch(e){}
+  function apply(v){
+    if (v) document.documentElement.setAttribute("data-theme", v);
+    else document.documentElement.removeAttribute("data-theme");
+    btn.textContent = v === "dark" ? "Тёмная тема"
+                    : v === "light" ? "Светлая тема"
+                    : "Тема: как в системе";
+  }
+  apply(cur);
+  btn.addEventListener("click", function(){
+    cur = cur === null ? "light" : cur === "light" ? "dark" : null;
+    try { if (cur) localStorage.setItem(KEY, cur); else localStorage.removeItem(KEY); } catch(e){}
+    apply(cur);
+  });
+})();
+</script>
+</body>
+</html>
