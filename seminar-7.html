@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Семинар 7 по главе 8 Пальчунова. Пошаговая лента, чтение команд, коды чисел, остановка и циклы. Упражнения и домашнее с разборами.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Машина Тьюринга">
+<meta property="og:description" content="Семинар 7 по главе 8 Пальчунова. Пошаговая лента, чтение команд, коды чисел, остановка и циклы. Упражнения и домашнее с разборами.">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<title>Машина Тьюринга</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* reset equivalent to the artifact host skeleton */
+:root{
+  color-scheme:light dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+:root{
+  --paper:#F1F2F7;
+  --surface:#FFFFFF;
+  --surface-2:#F7F7FB;
+  --ink:#181A26;
+  --ink-2:#4B4F66;
+  --ink-3:#7B7F98;
+  --rule:#D8DAE6;
+  --rule-2:#E9EAF2;
+  --accent:#4A3FB5;
+  --accent-soft:#E8E6F8;
+  --on-accent:#FFFFFF;
+  --board:#1A2A23;
+  --board-2:#243A30;
+  --board-edge:#0E1713;
+  --chalk:#E9F0EA;
+  --chalk-2:#9FB8A8;
+  --chalk-3:#6E8878;
+  --true:#0E7551;
+  --false:#AE3644;
+  --shade:rgba(74,63,181,.16);
+  --shade-2:rgba(74,63,181,.30);
+  --warn:#8A5A12;
+  --warn-soft:#FBF2DF;
+  --shadow:0 1px 2px rgba(24,26,38,.05), 0 8px 24px -12px rgba(24,26,38,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#121320;
+    --surface:#1A1B2A;
+    --surface-2:#202133;
+    --ink:#E9EAF3;
+    --ink-2:#AFB3C8;
+    --ink-3:#7E8299;
+    --rule:#2E3145;
+    --rule-2:#262838;
+    --accent:#A79CFF;
+    --accent-soft:#272444;
+    --on-accent:#14152A;
+    --board:#0D1712;
+    --board-2:#17251E;
+    --board-edge:#060B08;
+    --chalk:#E9F0EA;
+    --chalk-2:#93AC9C;
+    --chalk-3:#63796C;
+    --true:#43C495;
+    --false:#F2848F;
+    --shade:rgba(167,156,255,.18);
+    --shade-2:rgba(167,156,255,.34);
+    --warn:#E0B463;
+    --warn-soft:#2A2314;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121320;
+  --surface:#1A1B2A;
+  --surface-2:#202133;
+  --ink:#E9EAF3;
+  --ink-2:#AFB3C8;
+  --ink-3:#7E8299;
+  --rule:#2E3145;
+  --rule-2:#262838;
+  --accent:#A79CFF;
+  --accent-soft:#272444;
+  --on-accent:#14152A;
+  --board:#0D1712;
+  --board-2:#17251E;
+  --board-edge:#060B08;
+  --chalk:#E9F0EA;
+  --chalk-2:#93AC9C;
+  --chalk-3:#63796C;
+  --true:#43C495;
+  --false:#F2848F;
+  --shade:rgba(167,156,255,.18);
+  --shade-2:rgba(167,156,255,.34);
+  --warn:#E0B463;
+  --warn-soft:#2A2314;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Golos Text","Segoe UI",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:860px;margin:0 auto;padding-inline:20px;padding-block:0 72px}
+
+/* ---------- header ---------- */
+.masthead{padding-block:40px 24px;border-bottom:2px solid var(--ink);margin-bottom:0}
+.eyebrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin:0 0 14px;
+}
+h1{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(30px,6.2vw,46px);line-height:1.08;letter-spacing:-.015em;
+  margin:0 0 14px;text-wrap:balance;
+}
+.sub{font-size:17px;color:var(--ink-2);margin:0 0 20px;max-width:60ch}
+.meta{
+  display:flex;flex-wrap:wrap;gap:8px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;
+}
+.meta span{
+  border:1px solid var(--rule);border-radius:2px;padding:4px 9px;
+  color:var(--ink-2);background:var(--surface);
+}
+
+/* ---------- control bar ---------- */
+.bar{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:40;
+  background:var(--paper);border-bottom:1px solid var(--rule);
+  margin-inline:-20px;padding:10px 20px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.clock{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--ink);min-width:66px;
+}
+.clock small{display:block;font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+button{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-radius:3px;
+  padding:7px 13px;cursor:pointer;transition:background .12s,border-color .12s;
+}
+button:hover{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bar .spacer{flex:1}
+.now{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--accent);font-weight:500;
+}
+
+/* ---------- timeline rail ---------- */
+.rail{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:3px;
+  margin:0 -20px 0;padding:0 20px 14px;
+  border-bottom:1px solid var(--rule);
+}
+.rail a{
+  display:block;text-decoration:none;color:var(--ink-3);
+  border-top:3px solid var(--rule);padding-top:7px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;
+  line-height:1.3;transition:color .15s,border-color .15s;
+}
+.rail a b{display:block;font-size:11px;color:var(--ink-2);font-weight:700}
+.rail a:hover{color:var(--accent)}
+.rail a.live{border-top-color:var(--accent);color:var(--accent)}
+.rail a.live b{color:var(--accent)}
+.rail a.done{border-top-color:var(--ink-3)}
+
+/* ---------- blocks ---------- */
+.block{padding-block:40px;border-bottom:1px solid var(--rule-2);scroll-margin-top:96px}
+.block-head{margin-bottom:22px}
+.mins{
+  display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:11px;font-weight:700;letter-spacing:.06em;
+  background:var(--ink);color:var(--paper);padding:3px 8px;border-radius:2px;
+  margin-bottom:11px;font-variant-numeric:tabular-nums;
+}
+h2{
+  font-family:"Bitter",Georgia,serif;font-weight:700;
+  font-size:clamp(21px,3.6vw,27px);line-height:1.2;letter-spacing:-.01em;
+  margin:0 0 8px;text-wrap:balance;
+}
+h3{
+  font-family:"Bitter",Georgia,serif;font-weight:600;font-size:17px;
+  margin:30px 0 10px;line-height:1.3;
+}
+.goal{margin:0;color:var(--ink-2);font-size:15px;max-width:62ch}
+p{margin:0 0 13px;max-width:66ch}
+.block > *:last-child{margin-bottom:0}
+
+/* ---------- board panel ---------- */
+.board{
+  background:var(--board);
+  border:1px solid var(--board-edge);
+  border-radius:3px;
+  margin:20px 0;
+  position:relative;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.board::before{
+  content:attr(data-tag);
+  position:absolute;top:0;left:0;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--board);background:var(--chalk-2);
+  padding:3px 9px;border-radius:0 0 3px 0;
+}
+.board pre{
+  margin:0;padding:34px 18px 20px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13.5px;line-height:1.72;color:var(--chalk);
+  white-space:pre;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.board pre .dim{color:var(--chalk-3)}
+.board pre .hi{color:#FFD98A;font-weight:700}
+.board pre .rule{color:var(--chalk-2)}
+
+/* ---------- speech ---------- */
+.say{
+  border-left:3px solid var(--accent);
+  padding:2px 0 2px 16px;margin:18px 0;
+}
+.say::before{
+  content:"говорим";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-bottom:7px;
+}
+.say p{margin:0 0 9px}
+.say p:last-child{margin-bottom:0}
+.line{font-style:italic;color:var(--ink)}
+.line::before{content:"« ";color:var(--ink-3);font-style:normal}
+.line::after{content:" »";color:var(--ink-3);font-style:normal}
+
+/* ---------- key frame ---------- */
+.key{
+  border:2px solid var(--ink);border-radius:3px;
+  background:var(--surface);
+  padding:16px 18px;margin:20px 0;
+}
+.key .tag{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);display:block;margin-bottom:8px;
+}
+.key p{margin:0 0 8px;font-size:16px}
+.key p:last-child{margin-bottom:0}
+.key strong{font-weight:600}
+
+/* ---------- note ---------- */
+.note{
+  background:var(--warn-soft);border-left:3px solid var(--warn);
+  padding:13px 16px;margin:18px 0;font-size:14.5px;color:var(--ink);
+}
+.note b{color:var(--warn)}
+.note p{margin:0 0 8px}
+.note p:last-child{margin-bottom:0}
+
+/* ---------- exercises ---------- */
+.ex{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:18px;margin:22px 0;box-shadow:var(--shadow);
+}
+.ex-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.ex-no{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  letter-spacing:.08em;color:var(--accent);
+  border:1px solid var(--accent);border-radius:2px;padding:2px 7px;white-space:nowrap;
+}
+.ex-title{font-family:"Bitter",Georgia,serif;font-weight:600;font-size:16.5px;line-height:1.3}
+.ex-how{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  color:var(--ink-3);letter-spacing:.04em;
+}
+.ans{
+  border-top:1px dashed var(--rule);margin-top:14px;padding-top:13px;
+}
+.ans::before{
+  content:"разбор";display:block;
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);margin-bottom:8px;
+}
+.ans p{margin:0 0 9px}
+.ans p:last-child{margin-bottom:0}
+.f{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;background:var(--surface-2);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.fb{
+  display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;
+  background:var(--surface-2);border-left:2px solid var(--rule);
+  padding:10px 13px;margin:10px 0;overflow-x:auto;line-height:1.7;white-space:pre;
+}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:16px 0;-webkit-overflow-scrolling:touch}
+table{
+  border-collapse:collapse;font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:13px;font-variant-numeric:tabular-nums;background:var(--surface);
+  min-width:min(100%,340px);
+}
+th,td{border:1px solid var(--rule);padding:5px 11px;text-align:center;white-space:nowrap}
+th{background:var(--surface-2);font-weight:700;color:var(--ink-2);font-size:12px}
+td.lft,th.lft{text-align:left}
+.vi{color:var(--true);font-weight:700}
+.vl{color:var(--false);font-weight:700}
+.res{background:var(--accent-soft)}
+tr.out td{opacity:.42}
+
+/* ---------- venn ---------- */
+.venns{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.venn-item{flex:1 1 140px;min-width:132px}
+.venn{display:block;width:100%;max-width:100%;height:auto}
+.venn-cap{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;
+  color:var(--ink-2);text-align:center;margin-top:5px;
+}
+
+
+/* ---------- symbol hints ---------- */
+.sym{
+  margin-top:15px;padding-top:12px;border-top:1px solid var(--rule-2);
+  display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+}
+.sym-lab{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+  color:var(--ink-3);width:100%;margin-bottom:3px;
+}
+.sym-i{
+  display:inline-flex;align-items:baseline;gap:7px;
+  background:var(--surface-2);border:1px solid var(--rule-2);border-radius:2px;
+  padding:3px 9px;font-size:12.5px;color:var(--ink-2);line-height:1.5;
+}
+.sym-i b{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px;color:var(--accent);font-weight:700}
+
+/* ---------- glossary ---------- */
+.gl-sec{
+  background:var(--surface);border:1px solid var(--rule);border-radius:3px;
+  padding:22px 20px;margin:26px 0 0;box-shadow:var(--shadow);
+}
+table.gl{width:100%;min-width:0;font-family:"Golos Text","Segoe UI",system-ui,sans-serif;font-size:14px}
+table.gl th,table.gl td{text-align:left;white-space:normal;padding:7px 11px;vertical-align:top}
+table.gl th{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+table.gl td.s{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:16px;
+  color:var(--accent);font-weight:700;white-space:nowrap;text-align:center;
+}
+table.gl td.n{font-weight:600;white-space:nowrap}
+.vs{display:grid;gap:12px;margin:18px 0}
+.vs-row{background:var(--surface-2);border-left:3px solid var(--accent);padding:13px 16px}
+.vs-pair{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;font-weight:700;
+  color:var(--accent);margin-bottom:5px;
+}
+.vs-row p{margin:0;font-size:14.5px;max-width:none}
+.btnlink{
+  font-family:"Golos Text",system-ui,sans-serif;font-size:13px;font-weight:500;
+  background:var(--surface);color:var(--ink);text-decoration:none;
+  border:1px solid var(--rule);border-radius:3px;padding:7px 13px;
+  transition:background .12s,border-color .12s;
+}
+.btnlink:hover{background:var(--accent-soft);border-color:var(--accent)}
+.btnlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- misc lists ---------- */
+ul,ol{margin:0 0 13px;padding-left:22px;max-width:66ch}
+li{margin-bottom:6px}
+ul.tight li,ol.tight li{margin-bottom:3px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lvl{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--ink-3);
+  border-bottom:1px solid var(--rule);padding-bottom:6px;margin:30px 0 4px;
+}
+.final{
+  background:var(--surface);border:2px solid var(--ink);border-radius:3px;
+  padding:22px;margin:26px 0;
+}
+.final ol{counter-reset:fin;list-style:none;padding-left:0;max-width:none}
+.final ol li{
+  counter-increment:fin;position:relative;padding-left:34px;margin-bottom:11px;
+}
+.final ol li::before{
+  content:counter(fin);position:absolute;left:0;top:1px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;
+  color:var(--paper);background:var(--ink);
+  width:21px;height:21px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+footer{
+  padding-block:30px;color:var(--ink-3);font-size:13px;
+  border-top:1px solid var(--rule);
+}
+
+@media (max-width:560px){
+  .rail{grid-template-columns:repeat(4,1fr);gap:6px 4px}
+  .cols{grid-template-columns:1fr}
+  .board pre{font-size:12px;padding:32px 14px 16px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html{scroll-behavior:smooth}
+
+@media print{
+  .bar,.rail,footer{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .board{background:#fff;border:1.5pt solid #000}
+  .board pre{color:#000}
+  .board pre .dim{color:#555}
+  .board pre .hi{color:#000;font-weight:700;text-decoration:underline}
+  .board pre .rule{color:#555}
+  .board::before{color:#000;background:#ddd}
+  .block{break-inside:auto;page-break-inside:auto}
+  .ex,.key,.note,.gl-sec,.vs-row{break-inside:avoid;page-break-inside:avoid;box-shadow:none}
+  .sym{border-top:1px solid #bbb}
+  .sym-i{border:1px solid #bbb;background:#f4f4f4}
+  .ans{display:block!important}
+  h2{break-after:avoid}
+}
+
+.seminars{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.seminars a[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.bar .now{min-width:0}
+.block .f{white-space:normal;overflow-wrap:anywhere}
+.sym-i{max-width:100%;overflow-wrap:anywhere}
+table.gl td.n{white-space:normal}
+.tw table{width:100%;min-width:0}
+.tw th,.tw td{white-space:normal;vertical-align:top;text-align:left}
+.gl-sec summary{cursor:pointer;font-family:"Bitter",Georgia,serif;font-size:17px;font-weight:600;line-height:1.4;color:var(--ink)}
+.gl-sec summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.gl-sec[open] summary{margin-bottom:14px}
+@media(max-width:560px){
+  .block{scroll-margin-top:205px}
+  .bar{gap:7px}
+  .now{width:100%;order:2}
+  .gl-sec{padding:16px 10px}
+  table.gl th,table.gl td{padding:6px 7px}
+}
+@media print{.seminars{display:none!important}}
+
+.order-figure{max-width:400px;margin:20px 0;padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:3px}
+.order-figure svg{display:block;width:100%;height:auto}
+.order-figure figcaption{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+table.properties{font-size:12px}
+table.properties th,table.properties td{padding:5px 6px}
+
+.over{text-decoration:overline;text-decoration-thickness:1px}
+.block details{margin:18px 0}
+.block details > summary{cursor:pointer;font-weight:600;line-height:1.5}
+.block details > p:first-of-type{margin-top:12px}
+.f{white-space:normal;overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:14px 0}
+table.truth{font-size:12px;min-width:0;width:100%}
+table.truth th,table.truth td{padding:7px 6px}
+@media(max-width:600px){table.truth th,table.truth td{padding:6px 4px}}
+</style>
+<style>
+.lesson-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.block a{color:var(--accent)}
+.machine, .tape-example{margin:22px 0;border:1px solid var(--rule);border-radius:4px;background:var(--surface);padding:18px}
+.machine{scroll-margin-top:106px;box-shadow:var(--shadow)}
+.machine h3{margin:0 0 14px;font-size:21px}
+.machine-setup,.machine-info,.machine-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.machine-setup label{display:grid;gap:3px;max-width:100%;font-size:13px;font-weight:500;color:var(--ink-2)}
+.machine select{padding:7px;border:1px solid var(--rule);color:var(--ink);background:var(--surface-2);border-radius:3px;min-width:0;max-width:100%;font:inherit}
+.machine-desk{margin:16px 0;padding:16px;background:var(--board);border-radius:3px;color:var(--chalk)}
+.machine-info,.machine-word,.tape-track,.tape-strip,#machine-rules{font-family:"JetBrains Mono",ui-monospace,monospace}
+.machine-info{font-size:14px;justify-content:space-between}
+.tape-track,.tape-strip{display:flex;justify-content:center;align-items:center;gap:3px;font-size:clamp(16px,3vw,23px)}
+.tape-track{margin:35px 0 22px}
+.tape-strip{padding:12px 0 32px}
+.tape-track>span,.tape-strip>span{display:grid;position:relative;place-items:center;flex:1;max-width:60px;height:2.2em;border:1px solid var(--chalk-3);border-radius:3px;font-weight:600}
+.tape-strip>span{border-color:var(--rule)}
+.tape-strip>.edge{border:none;max-width:25px}
+.tape-track>span::before{content:attr(data-position);position:absolute;bottom:calc(100% + 4px);color:var(--chalk-2);font-size:12px;font-weight:500}
+.tape-track>.reading,.tape-strip>.reading{background:#ffda8c;color:#271a05;border-color:#ffda8c}
+.tape-track>.reading::after{content:"▲";position:absolute;top:calc(100% - 1px);color:#ffda8c;font-size:15px}
+.tape-track>.changed{outline:2px solid #86e4c3;outline-offset:-2px}
+.tape-strip small{position:absolute;top:100%;color:var(--ink);font-size:16px}
+.tape-example figcaption{font-size:14px;color:var(--ink-2)}
+.machine-word{text-align:center;letter-spacing:2px;color:var(--chalk-2);font-size:15px}
+.machine-controls button{min-height:38px;font-size:14px}
+.machine-controls button:disabled{opacity:.55;cursor:default}
+#machine-step:enabled{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.machine-description{margin-top:16px}
+.machine-description p{margin:6px 0;font-size:15px}
+#machine-next{font-weight:600}
+.machine details{margin-bottom:0}
+#machine-rules{font-size:14px;margin:12px 0 0 24px;padding:0}
+#machine-rules li{width:fit-content;padding:4px 10px;margin-bottom:3px;border-radius:3px}
+#machine-rules [aria-current=step]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+table.program td:last-child,table.program th{white-space:normal}
+table.program td:last-child{text-align:left;font-family:"Golos Text",system-ui,sans-serif;font-size:14px}
+@media(max-width:560px){
+  .machine,.tape-example{padding:12px}
+  .machine{scroll-margin-top:195px}
+  .machine-desk{padding:13px 8px}
+  .machine-info{font-size:11px;gap:4px}
+  .machine-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .machine-controls button{padding:7px}
+  .machine-setup{gap:7px}
+  .machine-setup label:first-child{width:100%}
+  .block .board pre{padding-inline:10px}
+  .tape-track{gap:2px}
+}
+@media print{
+  .machine,.lesson-links{display:none}
+  .tape-strip>.reading{border:3px solid #000}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+<nav class="seminars" aria-label="Семинары курса">
+<a class="btnlink" href="./">1. Множества и высказывания</a>
+<a class="btnlink" href="seminar-2.html">2. Логика предикатов</a>
+<a class="btnlink" href="seminar-3.html">3. Отношения и функции</a>
+<a class="btnlink" href="seminar-4.html">4. Булевы алгебры</a>
+<a class="btnlink" href="seminar-5.html">5. Мощность множества</a>
+<a class="btnlink" href="seminar-6.html">6. Счётные и континуальные множества</a>
+<a class="btnlink" href="seminar-7.html" aria-current="page">7. Машина Тьюринга</a>
+</nav>
+<p class="eyebrow">Семинар 7 · Математическая логика и теория алгоритмов</p>
+<h1>Машина Тьюринга</h1>
+<p class="sub">На ленте стоит 01110. Как машине прибавить единицу, если она видит только одну клетку за раз? Пройдём программу по тактам и проверим, где остановится головка.</p>
+<div class="meta"><span>90 минут</span><span>1 курс</span><span>Пальчунов, стр. 81–85</span><span>12 задач у доски + 4 в запасе</span></div>
+<div class="lesson-links"><a class="btnlink" href="#machine">Пошаговая лента</a><a class="btnlink" href="#homework">Домашнее с ответами</a></div>
+</header>
+<div class="bar">
+<div class="clock"><span id="t">00:00</span><small id="tstate">пара не начата</small></div>
+<button id="go">Старт</button><button id="rs">Сброс</button>
+<a class="btnlink" href="#slovar">Шпаргалка знаков</a><button id="theme">Тема</button><div class="spacer"></div>
+<span class="now" id="now" aria-live="polite"></span><button id="ans" aria-pressed="false">Скрыть разборы</button>
+</div>
+<nav class="rail" id="rail" aria-label="План пары">
+<a href="#b0" data-start="0" data-end="10"><b>0-10</b>один такт</a>
+<a href="#b1" data-start="10" data-end="22"><b>10-22</b>код числа</a>
+<a href="#b2" data-start="22" data-end="36"><b>22-36</b>команды</a>
+<a href="#b3" data-start="36" data-end="52"><b>36-52</b>плюс один</a>
+<a href="#b4" data-start="52" data-end="64"><b>52-64</b>перенос нуля</a>
+<a href="#b5" data-start="64" data-end="76"><b>64-76</b>ветвление</a>
+<a href="#b6" data-start="76" data-end="87"><b>76-87</b>остановка</a>
+<a href="#b7" data-start="87" data-end="90"><b>87-90</b>итог</a>
+</nav>
+<div class="note"><p><b>Для занятия.</b> Нажмите «Скрыть разборы». Перед каждым тактом попросите назвать состояние и прочитать цифру под головкой. Пусть группа выберет команду, а потом сверит свой шаг на ленте. В упражнениях 4, 7 и 8 можно пройти программу вперёд и назад.</p><p><b>Если времени мало.</b> Пройдите вместе все девять тактов в упражнении 7. В упражнении 8 сравните такты 4 и 6, а полную запись оставьте для самостоятельной проверки.</p></div>
+<section class="block" id="b0">
+<div class="block-head"><span class="mins">0–10 мин</span><h2>1. Что машина успевает за один такт</h2></div>
+<p>Нарисуйте на доске ряд клеток. В каждой стоит 0 или 1. Положите палец на одну из них. Вы видите всю запись, а машина читает только цифру под пальцем. Палец играет роль <b>головки</b>. Лента продолжается без конца в обе стороны. В наших примерах за пределами рисунка стоят нули.</p>
+<figure class="tape-example">
+<div class="tape-strip" aria-hidden="true">
+<span class="edge">…</span><span>0</span><span>1</span><span class="reading">0<small>q₁</small></span><span>1</span><span>0</span><span class="edge">…</span>
+</div>
+<figcaption>На ленте <b>01[0]10</b>. Головка читает средний ноль. Буква q с индексом показывает, в каком состоянии сейчас машина.</figcaption>
+</figure>
+<p>Состояние подсказывает, что делать дальше. Например, в одном состоянии мы ищем конец ряда единиц, а в другом возвращаемся к началу. На одной и той же цифре понадобятся разные действия. Набор состояний у каждой машины конечен. Для каждой пары «состояние и прочитанная цифра» программа задаёт не больше одной команды. В методичке машина начинает работу в <span class="f">q₁</span> и останавливается в <span class="f">q₀</span>.</p>
+<div class="board" data-tag="Одна команда"><pre>q₁ 0  →  q₂ 1 R</pre></div>
+<p>Слева от стрелки указано, когда подходит команда. Сейчас состояние q₁, под головкой 0. Условия совпали. Справа записано, что сделать за один такт.</p>
+<ol><li>В текущую клетку записать <b>1</b>. Цифра в этой клетке изменится с 0 на 1.</li><li>Сдвинуть головку на одну клетку вправо. Буква <b>R</b> означает «вправо», <b>L</b> означает «влево», <b>∅</b> оставляет головку на месте.</li><li>Следующую команду искать уже в состоянии <b>q₂</b>. Если бы справа стояло q₀, этот такт стал бы последним.</li></ol>
+<p>Всё это один такт. Сначала пишем в клетке под пальцем, только потом двигаем палец. Квадратные скобки в наших рисунках выделяют клетку под головкой. На ленту они не записываются.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 1</span><span class="ex-title">Куда сдвинется головка?</span><span class="ex-how">3 мин</span></div>
+<p>Начните с <span class="f">01[0]10</span> в состоянии q₁. Выполните <span class="f">q₁ 0 → q₂ 1 R</span>. Затем выполните <span class="f">q₂ 1 → q₀ 0 ∅</span>. Нарисуйте ленту после каждого такта. В какой клетке остановилась головка?</p>
+<div class="ans"><div class="board" data-tag="Два такта"><pre>Начало   q₁   01[0]10
+Такт 1   q₂   011[1]0
+Такт 2   q₀   011[0]0</pre></div>
+<p>На первом такте поменяли средний ноль на единицу и перешли к соседней единице справа. На втором такте записали поверх этой единицы ноль. Знак ∅ оставил головку в четвёртой клетке слева (номер 3 при счёте с нуля). В состоянии q₀ работа закончилась.</p></div>
+<div class="sym"><span class="sym-i"><b>[0]</b> головка читает 0</span><span class="sym-i"><b>∅</b> без сдвига</span></div></div>
+<details><summary>Как это записано в методичке · 8.1–8.3</summary>
+<p>На ленте встречаются только символы внешнего алфавита {0,1}. Конечный набор состояний Q в пособии назван внутренним алфавитом. В машинном слове <span class="f">α qᵢ j β</span> запись qᵢ ставят прямо перед читаемой цифрой j. Буквы α и β обозначают фрагменты слева и справа. Например, наш начальный рисунок можно записать как <span class="f">01 q₁ 010</span>. Само qᵢ места на ленте не занимает.</p>
+<p>У команды <span class="f">qᵢ j → qₛ k ξ</span> слева текущее состояние и прочитанный символ. Справа новое состояние, записываемый символ и направление. Стрелка → между машинными словами означает один такт, ⇒ допускает несколько тактов за конечное время. Знак ⇛ дополнительно требует обойтись без достройки слева, а ∣⇛ запрещает достраивать показанный участок с обоих краёв.</p></details>
+</section>
+<section class="block" id="b1">
+<div class="block-head"><span class="mins">10–22 мин</span><h2>2. Как на ленте записывают число</h2></div>
+<p>Для числа 0 в пособии нужна одна единица, для числа 1 нужны две, для числа 2 нужны три. По краям ставим нули. Благодаря дополнительной единице у нуля есть собственный видимый блок <span class="f">010</span>.</p>
+<div class="key"><p>Чтобы <b>записать n</b>, поставьте подряд n+1 единиц между двумя нулями. Чтобы <b>прочитать число</b>, сосчитайте единицы в блоке и вычтите 1.</p><p>Запись <span class="f">0 1<sup>n+1</sup> 0</span> из определения 8.4 читается как повтор символа. Например, <span class="f">1³</span> на ленте означает 111.</p></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 2</span><span class="ex-title">Что закодировано на ленте?</span><span class="ex-how">4 мин</span></div>
+<p>Запишите числа 0 и 3. Прочитайте <span class="f">01110</span>. Можно ли записать число 0 как <span class="f">000</span>?</p>
+<div class="ans"><p>Для нуля пишем 0+1=1 единицу между нулями. Получится <span class="f">010</span>. Для тройки пишем 3+1=4 единицы. Получится <span class="f">011110</span>.</p>
+<p>В 01110 три единицы, поэтому число равно 3−1=2. В 000 нет ни одной единицы. Такую запись нельзя прочитать как код одного натурального числа.</p></div>
+<div class="sym"><span class="sym-i"><b>n+1</b> длина блока для числа n</span></div></div>
+<p>Когда чисел несколько, ноль между соседними блоками у них общий. Он заканчивает первый блок и открывает следующий. Головку в начале вычисления ставим на ноль перед первой единицей. В запусках ниже нумеруем клетки с этого нуля, ему даём номер 0.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 3</span><span class="ex-title">Где кончается первое число?</span><span class="ex-how">4 мин</span></div>
+<p>Запишите пару (2,1) на ленте. Затем прочитайте другую запись <span class="f">01011110</span> как пару. Покажите начальное положение головки.</p>
+<div class="ans"><p>Для 2 нужны три единицы, для 1 нужны две. Сначала составим запись по частям <span class="f">0 111 0 11 0</span>. Убираем пробелы, отмечаем головку и получаем <span class="f">[0]1110110</span>.</p>
+<p>Во второй записи <span class="f">[0]1 0 1111 0</span> первый блок состоит из одной единицы, второй из четырёх. По отдельности вычитаем 1 из каждой длины. Получаем пару (0,3).</p></div>
+<div class="sym"><span class="sym-i"><b>0</b> граница между блоками единиц</span></div></div>
+</section>
+<section class="block" id="b2">
+<div class="block-head"><span class="mins">22–36 мин</span><h2>3. Как выбрать команду из программы</h2></div>
+<p>Пусть головка стоит на нуле перед блоком единиц. Нужно дойти до первого нуля после блока и остановиться на нём. В § 8.3 это базовая машина Б⁺. Её можно запрограммировать тремя командами.</p>
+<div class="table-wrap"><table class="truth program" id="scan-rules"><thead><tr><th>Состояние и цифра</th><th>Команда</th><th>Действие</th></tr></thead><tbody>
+<tr><td>q₁ 0</td><td>q₂ 0 R</td><td>Пройти начальный ноль</td></tr>
+<tr><td>q₂ 1</td><td>q₂ 1 R</td><td>Пройти очередную единицу</td></tr>
+<tr><td>q₂ 0</td><td>q₀ 0 ∅</td><td>Остаться на правом нуле и остановиться</td></tr>
+</tbody></table></div>
+<p>Ищем в первом столбце сразу две вещи, состояние и цифру под головкой. Во втором столбце читаем правую часть команды. Например, в q₂ на единице подходит средняя строка. Записываем 1 поверх 1, идём вправо и остаёмся в q₂. Следующую строку снова выбираем по ленте и состоянию. Одну и ту же команду можно выполнить несколько раз подряд.</p>
+<p>Попробуем первый шаг. На ленте <span class="f">[0]110</span>, состояние q₁. У первой строки совпали и q₁, и 0. Оставляем ноль, идём вправо. Теперь на ленте <span class="f">0[1]10</span>, состояние q₂. Какую строку выбираем дальше?</p>
+<div class="say"><p class="line">Когда под пальцем ноль, как мы узнаём, какой это край блока? Если машина только начала работу, у неё q₁. Если она уже идёт по блоку, у неё q₂. Вот зачем машине нужно состояние.</p></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 4</span><span class="ex-title">Пройти блок, не меняя цифр</span><span class="ex-how">5 мин</span></div>
+<p>Выполните программу Б⁺ на входе <span class="f">[0]110</span>, начиная с q₁. Сколько тактов потребуется? Запишите после каждого такта состояние и положение головки.</p>
+<div class="ans">
+<div class="board" data-tag="Проверяем по одной строке"><pre>Старт    q₁   [0]110
+Такт 1   q₂   0[1]10
+Такт 2   q₂   01[1]0
+Такт 3   q₂   011[0]
+Такт 4   q₀   011[0]</pre></div>
+<p>Первая команда провела головку через левый ноль. На двух следующих тактах дважды сработала средняя строка программы. После третьего такта головка уже на правом нуле, но состояние ещё q₂. Четвёртый такт переводит машину в q₀. Всего четыре такта. Все цифры на ленте сохранились.</p></div>
+<div class="sym"><span class="sym-i"><b>Б⁺</b> переход через блок вправо</span></div></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 5</span><span class="ex-title">Программа остановилась раньше времени</span><span class="ex-how">4 мин</span></div>
+<p>В программе Б⁺ заменили команду <span class="f">q₂ 1 → q₂ 1 R</span> на <span class="f">q₂ 1 → q₀ 1 R</span>. Что получится на том же входе <span class="f">[0]110</span>? Верните правильную команду и объясните выбор состояния.</p>
+<div class="ans"><p>После первого шага получаем q₂ и 0[1]10. Изменённая команда проходит одну единицу и останавливает машину. Получаем q₀ и <span class="f">01[1]0</span>. До правого нуля остался один шаг.</p><p>На единице движение должно продолжаться, поэтому справа нужно q₂. Возвращаем <span class="f">q₂ 1 → q₂ 1 R</span>. Остановку оставляем только для нуля в q₂.</p></div>
+<div class="sym"><span class="sym-i"><b>q₂</b> идём вправо по единицам</span></div></div>
+</section>
+
+<section class="block" id="b3">
+<div class="block-head"><span class="mins">36–52 мин</span><h2>4. Пишем программу «прибавить один»</h2></div>
+<p>На входе число 2. Сравним его код с кодом числа 3. Оставим ещё одну нулевую клетку справа, чтобы после удлинения блока у числа по-прежнему был правый ноль.</p>
+<div class="board" data-tag="На доске"><pre>Клетка   0 1 2 3 4 5
+Было     0 1 1 1 0 0
+Нужно    0 1 1 1 1 0</pre></div>
+<p>Меняется только клетка 4. Мы узнаём её по первому нулю после единиц. До него идём как в Б⁺. Там пишем 1 и разворачиваемся. Чтобы вернуться к началу, идём влево, пока видим единицы. Встретив ноль слева, останавливаемся на нём.</p>
+<p>Так можно реализовать базовую машину S из определения 8.9. На кодах чисел она вычисляет S(n)=n+1 (8.10, пункт б). Состояние q₂ отвечает за путь вправо, q₃ за возвращение. В учебной программе приведены все команды, которые могут понадобиться на таком входе.</p>
+<div class="board" data-tag="Программа S"><pre id="successor-rules">q₁ 0 → q₂ 0 R
+q₂ 1 → q₂ 1 R
+q₂ 0 → q₃ 1 L
+q₃ 1 → q₃ 1 L
+q₃ 0 → q₀ 0 ∅</pre></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 6</span><span class="ex-title">Что произойдёт при развороте?</span><span class="ex-how">4 мин</span></div>
+<p>Головка уже дошла до правого нуля. Лента <span class="f">0111[0]0</span>, состояние q₂. Выберите команду S, выполните один такт и объясните, зачем на ленте оставили последний ноль.</p>
+<div class="ans"><p>Читаем 0 в состоянии q₂. Подходит третья команда <span class="f">q₂ 0 → q₃ 1 L</span>. В клетке 4 пишем 1. В этот момент блок уже стал длиннее. Теперь идём влево к клетке 3 и получаем <span class="f">011[1]10</span> в состоянии q₃.</p>
+<p>Последний ноль в клетке 5 закрывает новый блок из четырёх единиц. Число уже равно 4−1=3. Программе осталось вернуть головку на ноль перед блоком.</p></div>
+<div class="sym"><span class="sym-i"><b>L</b> шаг влево после записи</span></div></div>
+
+<div id="machine" class="machine" role="region" aria-labelledby="machine-title" hidden>
+<h3 id="machine-title">Пошаговая лента</h3>
+<p class="goal">Жёлтая клетка показывает, где сейчас головка. Зелёная рамка отмечает цифру, которая изменилась на последнем шаге.</p>
+<div class="machine-setup">
+<label>Программа
+<select id="machine-program">
+<option value="add">S · Прибавить один</option>
+<option value="scan">Б⁺ · Дойти до правого нуля</option>
+<option value="transfer">А · Перенести ноль</option>
+</select>
+</label>
+<label><span id="input-title">Число n</span>
+<select id="machine-input"></select>
+</label>
+</div>
+<div class="machine-desk">
+<div class="machine-info"><span id="step-label"></span><span id="state-label"></span><span id="head-label"></span></div>
+<div id="tape-track" class="tape-track" aria-hidden="true"></div>
+<div id="tape-text" class="machine-word"></div>
+</div>
+<div class="machine-controls">
+<button type="button" id="machine-back">Назад</button>
+<button type="button" id="machine-step">Шаг вперёд</button>
+<button type="button" id="machine-finish">До остановки</button>
+<button type="button" id="machine-reset">Сначала</button>
+</div>
+<div aria-live="polite" aria-atomic="true" class="machine-description">
+<p id="machine-last"></p><p id="machine-next"></p>
+</div>
+<details><summary>Все команды этой программы</summary><ol id="machine-rules"></ol></details>
+</div>
+<noscript><p>Для интерактивной ленты нужен JavaScript. Полный ход программы приведён в разборе упражнения 7.</p></noscript>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 7</span><span class="ex-title">Проверить программу от старта до остановки</span><span class="ex-how">7 мин</span></div>
+<p>Запустите S на <span class="f">[0]11100</span>. До каждого шага предскажите, какую команду выполнит машина. На каком такте изменится лента? Сколько тактов займёт весь расчёт? Повторите для числа 0 с запасным нулём справа.</p>
+<div class="ans">
+<div class="board" data-tag="Число 2 на входе"><pre id="add-trace">Такт  Состояние  Лента
+  0      q₁      [0]11100
+  1      q₂      0[1]1100
+  2      q₂      01[1]100
+  3      q₂      011[1]00
+  4      q₂      0111[0]0
+  5      q₃      011[1]10
+  6      q₃      01[1]110
+  7      q₃      0[1]1110
+  8      q₃      [0]11110
+  9      q₀      [0]11110</pre></div>
+<p>Первые четыре такта нужны, чтобы пройти левый ноль и три единицы. На такте 5 меняем цифру и делаем первый шаг влево. Ещё три шага влево возвращают нас на начальный ноль. Такт 9 переводит машину в q₀. Получили <span class="f">011110</span>, код числа 3.</p>
+<p>Для числа 0 берём <span class="f">[0]100</span>. Первый шаг ведёт к единственной единице, второй к нулю за ней. На третьем такте заменяем этот ноль единицей и отходим влево. На четвёртом возвращаемся на начальный ноль, на пятом останавливаемся. Получаем <span class="f">[0]110</span>, код числа 1.</p>
+<p>Для любого правильного входа блок конечен. Машина проходит его вправо, дописывает ровно одну единицу и проходит исходные единицы влево. Поэтому она вернётся в начало при любой длине блока.</p></div>
+<div class="sym"><span class="sym-i"><b>Такт 0</b> вид ленты до первой команды</span></div></div>
+<details><summary>Преподавателю. Как сосчитать такты для любого n</summary><p>Пусть x=n+1 обозначает исходное число единиц. Машина один раз проходит начальный ноль, x раз проходит единицу вправо, за один такт пишет новую единицу и отходит влево. Ещё x тактов нужны для прохода по прежним единицам влево и один для остановки. Итого 1+x+1+x+1=2x+3=2n+5 тактов. Для n=2 выходит 9.</p></details>
+</section>
+
+<section class="block" id="b4">
+<div class="block-head"><span class="mins">52–64 мин</span><h2>5. Как перенести нуль через блок единиц</h2></div>
+<p>На доске оставьте шесть клеток и подпишите над ними номера от 0 до 5. Запишите в клетки 001110. Хотим, чтобы три единицы стояли на одну клетку левее. Сравните исходную запись с нужной.</p>
+<div class="board" data-tag="Какие клетки изменятся?"><pre>Клетка   0 1 2 3 4 5
+Было     0 0 1 1 1 0
+Нужно    0 1 1 1 0 0</pre></div>
+<p>Меняются всего две клетки. В клетке 1 вместо нуля появится единица. В клетке 4 последнюю единицу заменим нулём. Так работает базовая машина А из определения 8.9. В её схеме x обозначает длину блока единиц. Здесь x=3.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 8</span><span class="ex-title">Перенос нуля</span><span class="ex-how">8 мин</span></div>
+<p>Запустите машину А на ленте <span class="f">[0]01110</span> в состоянии q₁. Головка начинает в клетке 0. Пройдите программу со стр. 85. После каждого такта запишите состояние и выделите скобками клетку под головкой. Сколько тактов займёт работа? Где остановится головка?</p>
+<div class="board" data-tag="Программа А"><pre id="transfer-rules">q₁ 0 → q₂ 0 R
+q₂ 0 → q₃ 1 R
+q₃ 1 → q₃ 1 R
+q₃ 0 → q₄ 0 L
+q₄ 1 → q₅ 0 L
+q₅ 1 → q₅ 1 L
+q₅ 0 → q₀ 0 ∅</pre></div>
+<p>В последней строке пособия направление пропущено. Здесь оставляем головку на месте и явно пишем ∅.</p>
+<div class="ans">
+<p>На такте 1 машина сохраняет первый нуль и переходит к соседнему нулю. На такте 2 она пишет там 1 и идёт вправо. Теперь на ленте временно четыре единицы. Пока головка видит 1 в состоянии q₃, она идёт вправо. Это такты 3, 4 и 5.</p>
+<div class="board" data-tag="После каждого такта"><pre>Такт  Состояние  Лента
+  0      q₁      [0]01110
+  1      q₂      0[0]1110
+  2      q₃      01[1]110
+  3      q₃      011[1]10
+  4      q₃      0111[1]0
+  5      q₃      01111[0]
+  6      q₄      0111[1]0
+  7      q₅      011[1]00
+  8      q₅      01[1]100
+  9      q₅      0[1]1100
+ 10      q₅      [0]11100
+ 11      q₀      [0]11100</pre></div>
+<p>На такте 6 головка читает нуль справа и отступает на последнюю единицу. В q₄ машина должна стереть именно эту единицу. На такте 7 машина пишет 0 и сдвигается влево.</p>
+<p>В состоянии q₅ головка проходит три единицы влево. После такта 10 она уже на первом нуле, но состояние ещё q₅. Нужен такт 11, чтобы перейти в q₀. Получили <span class="f">011100</span>, головка в клетке 0. Все действия уместились в шести исходных клетках.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>Такт 0</b> исходное положение до первой команды</span><span class="sym-i"><b>∅</b> головка остаётся на месте</span></div>
+</div>
+<div class="say"><p class="line">Сравните такты 4 и 6. Лента и положение головки совпадают. Почему дальше она поведёт себя по-разному?</p></div>
+<p data-reveal>В q₃ машина проходит единицу вправо, в q₄ стирает её и идёт влево. Этот момент можно повторить <a href="#machine">на пошаговой ленте</a>, выбрав машину А и блок из трёх единиц.</p>
+<details><summary>Если осталось время. Как сложить два числа на одной ленте</summary>
+<p>Для суммы 2+1 начнём с <span class="f">0 111 0 11 0</span>. Если заменить разделитель на 1, получится шесть единиц подряд. Код числа 3 требует четыре. Стираем две последние единицы и возвращаемся на начальный ноль. На ленте останется <span class="f">[0]1111000</span>. Первые шесть клеток содержат ответ 011110, два нуля справа служат запасом.</p>
+<p>Почему всегда стираем две? Для x и y изначально записано (x+1)+(y+1) единиц. После замены разделителя их x+y+3. В коде суммы нужно x+y+1. Даже при x=y=0 из трёх единиц останется одна, как и требуется для нуля.</p>
+<div class="board" data-tag="Учебная программа сложения"><pre id="sum-rules">q₁ 0 → q₂ 0 R
+q₂ 1 → q₂ 1 R
+q₂ 0 → q₃ 1 R
+q₃ 1 → q₃ 1 R
+q₃ 0 → q₄ 0 L
+q₄ 1 → q₅ 0 L
+q₅ 1 → q₆ 0 L
+q₆ 1 → q₆ 1 L
+q₆ 0 → q₀ 0 ∅</pre></div>
+<p>Состояние q₂ ведёт к разделителю и заменяет его единицей. В q₃ машина идёт до правого нуля и отступает на последнюю единицу. Состояния q₄ и q₅ нужны для двух стираний подряд. В q₆ головка идёт влево по оставшимся единицам и останавливается на первом нуле. Так реализуется сложение из предложения 8.10.</p>
+</details>
+</section>
+
+<section class="block" id="b5">
+<div class="block-head"><span class="mins">64–76 мин</span><h2>6. Как передать ленту следующей программе</h2></div>
+<p>Когда первая машина закончила работу, оставляем ленту и головку как есть. Из этого положения запускаем вторую машину в её начальном состоянии q₁. В пособии это называют <b>композицией</b> и пишут <span class="f">П₁ ∘ П₂</span>. Первой выполняется П₁ (8.6).</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 9</span><span class="ex-title">Дважды прибавляем единицу</span><span class="ex-how">3 мин</span></div>
+<p>Начните с <span class="f">[0]11000</span>. Выполните S ∘ S. Каждый запуск S дописывает одну единицу к блоку и возвращает головку на нуль перед ним. Какое число получим после каждого запуска? Зачем справа три нуля?</p>
+<div class="ans">
+<div class="board" data-tag="Каждая строка после целого запуска"><pre>Вход        [0]11000    число 1
+После S     [0]11100    число 2
+После S ∘ S [0]11110    число 3</pre></div>
+<p>В начале две единицы кодируют число 1. Первая машина заменяет ближайший справа нуль единицей. Вторая начинает с той же клетки 0, видит уже три единицы и добавляет четвёртую. Из четырёх единиц читаем число 4−1=3.</p>
+<p>Из трёх нулей справа два понадобились для записи новых единиц. Последний нуль закрывает код ответа. Если бы первая машина продолжала работать бесконечно, очередь до второй не дошла бы.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>П₁ ∘ П₂</b> сначала П₁, затем П₂</span></div>
+</div>
+<p>Теперь после П₁ посмотрим на три клетки начиная с той, где остановилась головка. Если там <span class="f">010</span>, запускаем П₂. В остальных случаях запускаем П₃. Это <b>ветвление</b> (8.7). Для правильного кода числа проверка 010 означает, что число равно нулю. Головка читает по одной клетке за такт. Машина запоминает в состоянии, какая часть 010 уже совпала. Перед запуском выбранной ветви она возвращает головку туда, откуда начала проверку.</p>
+<p>В варианте с <b>циклом</b> после П₃ снова запускаем П₁ и повторяем проверку. После П₂ завершаем всю работу (8.8).</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 10</span><span class="ex-title">Одна проверка или несколько?</span><span class="ex-how">5 мин</span></div>
+<p>П₁ и П₂ сразу останавливаются, сохраняя ленту и положение головки. П₃ стирает последнюю единицу блока и возвращает головку на начальный нуль. Запустите сначала ветвление, затем отдельно цикл на том же входе <span class="f">[0]1110</span>. Какие числа получатся? Что произойдёт при старте с <span class="f">[0]1000</span>?</p>
+<div class="ans">
+<p>Весь вход 01110 кодирует число 2. Первые три клетки дают 011, поэтому при однократном ветвлении выполняется П₃. Остаётся <span class="f">[0]1100</span>, то есть число 1. На этом работа заканчивается.</p>
+<p>В цикле после первого стирания снова вызываем П₁. Первые три клетки по-прежнему дают 011. Снова выполняем П₃ и получаем <span class="f">[0]1000</span>. Теперь первые три клетки дают 010. Выполняем П₂ и заканчиваем с числом 0. Всего было три проверки и два стирания.</p>
+<p>Если начать с 01000, сразу сработает П₂ в обоих вариантах. Единственная единица останется на ленте. Если бы мы стёрли и её, получились бы одни нули, а код числа 0 требует одну единицу.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>010</b> код числа 0</span><span class="sym-i"><b>П₃</b> в этой задаче уменьшает положительное число на 1</span></div>
+</div>
+</section>
+
+<section class="block" id="b6">
+<div class="block-head"><span class="mins">76–87 мин</span><h2>7. Когда можно считать ответ готовым</h2></div>
+<p>В q₀ смотрим, что записано от головки вправо. По определению 8.4 головка должна читать нуль перед блоком ответа. Слева от неё и справа за завершающим нулём могут оставаться другие символы.</p>
+<p>Для <b>правильного вычисления</b> в смысле 8.5 есть ещё два требования. Головка останавливается на первом нуле исходной области, в клетке 0. За время работы машина ни разу не выходит за её левый край. Справа за кодом ответа по-прежнему допускается остаток записи.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 11</span><span class="ex-title">Читаем ответ от головки</span><span class="ex-how">4 мин</span></div>
+<p>На входе <span class="f">[0]1110</span> ожидается ответ 1. Каждая программа остановилась в q₀, за левый край не выходила. В каждой строке показаны клетки с 0 по 4. Какие результаты удовлетворяют требованиям 8.4 и 8.5 на этом входе?</p>
+<div class="board" data-tag="Три остановки"><pre>а)  [0]1101
+б)  0[0]110
+в)  0[1]100</pre></div>
+<div class="ans">
+<p><b>а)</b> От головки читаем 0110. Две единицы дают ответ 1. Ещё одна единица за завершающим нулём не мешает. Стартовая клетка и конечная совпадают, так что выполнены оба требования.</p>
+<p><b>б)</b> От головки снова читаем 0110. По 8.4 ответ подходит. Для 8.5 головка должна была вернуться в клетку 0, а она в клетке 1.</p>
+<p><b>в)</b> Код 0110 есть в начале ленты, но головка стоит на единице. Условия обоих определений нарушены. Сдвигать головку вручную после остановки нельзя.</p>
+<p>Эта проверка касается одного входа. Для доказательства, что программа вычисляет функцию, надо разобрать все допустимые входы.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>q₀</b> работа окончена, положение головки входит в результат</span></div>
+</div>
+<p>У <b>частичной функции</b> для некоторых входов может не быть значения. По определениям 8.4 и 8.5 на таких входах машина должна работать бесконечно.</p>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Упр. 12</span><span class="ex-title">Докажите, что машина зациклилась</span><span class="ex-how">5 мин</span></div>
+<p>Машина стартует в q₁ на начальном нуле кода числа. Выполните команды на входах <span class="f">[0]10</span> и <span class="f">[0]110</span>. Какую частичную функцию вычисляет эта программа на кодах натуральных чисел?</p>
+<div class="board" data-tag="Команды для кодов чисел"><pre>q₁ 0 → q₂ 0 R
+q₂ 1 → q₃ 1 R
+q₃ 0 → q₄ 0 L
+q₄ 1 → q₀ 1 L
+q₃ 1 → q₅ 1 L
+q₅ 1 → q₃ 1 R</pre></div>
+<div class="ans">
+<p>Первые два такта одинаковы. Головка проходит начальный нуль и первую единицу. В состоянии q₃ она читает клетку 2.</p>
+<p>На входе 010 в этой клетке нуль. Машина делает два шага влево через q₄ и останавливается в q₀ на исходном нуле. Лента осталась 010, ответ равен 0.</p>
+<p>На входе 0110 в клетке 2 единица. Из q₃ головка идёт влево на первую единицу и переходит в q₅. Оттуда она возвращается вправо в q₃. Лента, положение головки и состояние опять те же. Дальше неизбежно повторятся те же два такта.</p>
+<p>Любое положительное число имеет в коде хотя бы две единицы, поэтому для него получится тот же цикл. Функция определена только при n=0 и даёт <span class="f">f(0)=0</span>. Если при ручной проверке для текущей пары «состояние и символ» не нашлось команды, проверьте программу. Штатная остановка в этой модели происходит при переходе в q₀.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>повтор конфигурации</b> совпали состояние, положение головки и вся лента</span></div>
+</div>
+</section>
+
+<section class="block" id="b7">
+<div class="block-head"><span class="mins">87–90 мин</span><h2>Проверка словами</h2></div>
+<ol>
+<li>Почему на тактах 4 и 6 в упражнении 8 головка видит одну и ту же ленту, но дальше действует по-разному?</li>
+<li>Какой код должен остаться, если ответ равен нулю?</li>
+<li>Почему в упражнении 12 можно заранее сказать, что машина на положительном входе никогда не остановится?</li>
+</ol>
+<details><summary>Ответы для преподавателя</summary>
+<p>1. Состояния разные. В q₃ машина проходит единицу вправо, в q₄ стирает её и идёт влево.</p>
+<p>2. Нужен код 010 с головкой на первом нуле.</p>
+<p>3. После двух шагов цикла в точности повторяется вся конфигурация. Программа снова выберет те же команды и никогда не попадёт в q₀.</p>
+</details>
+</section>
+
+<section class="block" id="spare">
+<div class="block-head"><span class="mins">резерв, вне 90 минут</span><h2>Дополнительные задачи</h2></div>
+<details><summary>Открыть четыре задачи с решениями</summary>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">З1</span><span class="ex-title">Вернуть головку к началу</span></div>
+<p>Для машины Б⁻ головка в состоянии q₁ стоит на нуле сразу после блока единиц. Постройте программу, которая пройдёт влево через весь блок и остановится на нуле перед ним. Содержимое ленты нужно сохранить. Проверьте программу на <span class="f">0111[0]</span>.</p>
+<div class="ans">
+<p>На старте головка уже видит нуль. Поэтому для первого шага нужно отдельное состояние. В q₁ уходим с правого нуля влево. В q₂ проходим единицы, а на первом же нуле останавливаемся.</p>
+<div class="board" data-tag="Программа Б⁻"><pre>q₁ 0 → q₂ 0 L
+q₂ 1 → q₂ 1 L
+q₂ 0 → q₀ 0 ∅</pre></div>
+<p>Пронумеруем клетки с нуля слева направо. Начинаем в клетке 4. За первый такт попадаем в клетку 3. Ещё за три такта проходим клетки с единицами и оказываемся в клетке 0. На пятом такте читаем нуль и переходим в q₀ без сдвига. Итоговая лента <span class="f">[0]1110</span>.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>Б⁻</b> сдвиг головки к левому краю блока</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">З2</span><span class="ex-title">Поменять блоки местами и сделать копию</span></div>
+<p>Даны два независимых запуска. Машина В меняет блоки единиц местами и возвращает головку на разделитель. Её вход <span class="f">011[0]1110</span>. Машина Г записывает справа копию блока через один нуль и возвращает головку на начальный нуль. Её вход <span class="f">[0]110000</span>. Покажите обе ленты после остановки.</p>
+<div class="ans">
+<p>У В слева две единицы, справа три. После обмена сначала идут три, затем две. Получаем <span class="f">0111[0]110</span>. При нумерации с нуля разделитель переместился из клетки 3 в клетку 4. На нём и стоит головка.</p>
+<p>У Г длина исходного блока равна 2. Из четырёх нулей справа первый оставляем для разделения, следующие два заменяем единицами, последний закрывает копию. Получаем <span class="f">[0]110110</span>. В обоих запусках конечное состояние q₀.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>1ˣ</b> блок из x единиц</span><span class="sym-i"><b>Г</b> две одинаковые группы единиц с разделителем</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">З3</span><span class="ex-title">Как вычесть единицу из нуля?</span></div>
+<p>Усечённое вычитание единицы (8.10, пункт д) даёт 0 на входе 0. На положительном входе n оно даёт n−1. Ученик предлагает всегда стирать последнюю единицу в коде числа. Проверьте его способ на <span class="f">0110</span> и <span class="f">010</span>. Как исправить правило?</p>
+<div class="ans">
+<p>В первом коде две единицы, значит, записано число 1. После стирания получаем 0100. В начале виден код нуля 010, а справа остался запасной нуль. Ответ верный.</p>
+<p>Во втором коде единица всего одна. Если стереть её, останется 000. Код любого числа содержит хотя бы одну единицу. Сначала проверяем, есть ли сразу после первой единицы вторая. Если там нуль, сохраняем 010. Если там единица, доходим до конца блока и стираем последнюю единицу. В обоих случаях перед остановкой возвращаем головку на начальный нуль.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>n ∸ 1</b> вычитание с нижней границей 0</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">З4</span><span class="ex-title">Движение без остановки</span></div>
+<p>Начните в q₁ на <span class="f">[0]10</span>. Даны команды <span class="f">q₁ 0 → q₂ 0 R</span> и <span class="f">q₂ 1 → q₁ 1 L</span>. Где окажется головка через 101 такт? Будет ли остановка?</p>
+<div class="ans">
+<p>Первый такт даёт q₂ и ленту 0[1]0. Второй такт возвращает q₁ и [0]10. Символы, положение головки и состояние точно такие же, как в начале. Поэтому эта пара тактов повторяется бесконечно.</p>
+<p>За 100 тактов пройдут 50 полных повторов. Ещё один такт приведёт головку на единицу в клетке 1, в состояние q₂. В q₀ машина так и не перейдёт.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>конфигурация</b> лента, состояние и положение головки</span></div>
+</div>
+</details>
+</section>
+
+<section class="block" id="slovar">
+<div class="block-head"><h2>Памятка обозначений</h2></div>
+<details><summary>Как читать ленту и команды</summary>
+<p>В записи <span class="f">0q₂110</span> машина находится в q₂ и читает первую единицу. В наших схемах та же лента выглядит как <span class="f">0[1]10</span>. Квадратные скобки отмечают головку. На самой ленте стоят только 0 и 1.</p>
+<p>Команда <span class="f">q₂ 0 → q₃ 1 L</span> действует в q₂ при чтении нуля. Записываем 1 в текущую клетку и сдвигаемся на одну клетку влево. Новое состояние q₃. Буква R в конце команды означает шаг вправо, L означает шаг влево, ∅ оставляет головку на месте. В q₁ начинаем, в q₀ останавливаемся.</p>
+<p>В коде числа n между двумя нулями стоят n+1 единиц. Чтобы узнать число, считаем единицы и вычитаем 1. В схемах базовых машин (определение 8.9) x обозначает длину блока единиц. Например, при x=3 код 01110 хранит число 2.</p>
+</details>
+</section>
+
+<section class="block" id="homework" aria-labelledby="homework-title">
+<div class="block-head"><span class="mins">после занятия</span><h2 id="homework-title">Домашнее задание с ответами</h2><p>Чтобы решить задачи самостоятельно, нажмите «Скрыть разборы». Потом откройте решения и сравните свои шаги.</p></div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Д1</span><span class="ex-title">Три числа на одной ленте</span></div>
+<p>Запишите тройку (2,0,1) в формате начальной ленты с завершающим нулём. Какую тройку хранит запись <span class="f">01011110110</span>? В обоих случаях числа разделяет один нуль.</p>
+<div class="ans">
+<p>Для 2 нужны три единицы, для 0 одна, для 1 две. Ставим по нулю между блоками и по нулю с краёв. Запись <span class="f">0 111 0 1 0 11 0</span> без пробелов даёт <span class="f">0111010110</span>.</p>
+<p>Вторую ленту разбиваем так же. В <span class="f">0 1 0 1111 0 11 0</span> длины блоков равны 1, 4 и 2. Вычитаем по единице из каждой длины и получаем <span class="f">(0,3,1)</span>.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>010</b> код числа 0</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Д2</span><span class="ex-title">Куда записалась единица?</span></div>
+<p>Начальное состояние q₁, лента <span class="f">[0]1110</span>. Выполните команды до остановки. После каждого такта укажите состояние и положение головки. Сравните начальную и конечную ленты.</p>
+<div class="board" data-tag="Команды для Д2"><pre>q₁ 0 → q₂ 0 R
+q₂ 1 → q₃ 0 R
+q₃ 1 → q₄ 1 L
+q₄ 0 → q₀ 1 ∅</pre></div>
+<div class="ans">
+<p>Сначала читаем нуль и сдвигаемся к первой единице. На втором такте заменяем её нулём и лишь затем идём вправо. На третьем оставляем вторую единицу на месте и возвращаемся к только что записанному нулю.</p>
+<div class="board" data-tag="Такт, состояние, лента"><pre>0   q₁   [0]1110
+1   q₂   0[1]110
+2   q₃   00[1]10
+3   q₄   0[0]110
+4   q₀   0[1]110</pre></div>
+<p>В четвёртом такте восстанавливаем единицу в клетке 1. Направление ∅ оставляет головку на этой клетке. На ленте снова 01110, но головка остановилась на первой единице.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>такт 0</b> положение до первой команды</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Д3</span><span class="ex-title">Восстановить команду прибавления</span></div>
+<p>Машина S должна прибавить единицу и вернуться на начальный нуль. В тот же такт, когда машина дописывает единицу, головка делает первый шаг влево. Впишите пропущенную команду. Проверьте программу на числе 0 при начальной ленте <span class="f">[0]100</span> с запасным нулём справа. Сколько тактов потребуется?</p>
+<div class="board" data-tag="Программа S"><pre>q₁ 0 → q₂ 0 R
+q₂ 1 → q₂ 1 R
+q₂ 0 → ?
+q₃ 1 → q₃ 1 L
+q₃ 0 → q₀ 0 ∅</pre></div>
+<div class="ans">
+<p>В q₂ головка прошла все единицы и нашла правый нуль. На его месте нужна ещё одна единица. Для обратного пути переходим в q₃ и сразу делаем шаг влево. Получаем <span class="f">q₂ 0 → q₃ 1 L</span>.</p>
+<div class="board" data-tag="Проверка на нуле"><pre>0   q₁   [0]100
+1   q₂   0[1]00
+2   q₂   01[0]0
+3   q₃   0[1]10
+4   q₃   [0]110
+5   q₀   [0]110</pre></div>
+<p>На четвёртом такте головка уже на начальном нуле, но состояние ещё q₃. Пятый такт переводит машину в q₀. В коде 0110 две единицы, поэтому ответ равен 1.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>S</b> добавление одной единицы к блоку</span></div>
+</div>
+<div class="ex">
+<div class="ex-head"><span class="ex-no">Д4</span><span class="ex-title">Какую ветку запустит машина?</span></div>
+<p>После выполнения П₁ проверяются три символа, начиная с клетки под головкой. При 010 запускается П₂, в остальных случаях П₃. Выберите ветку для двух независимых результатов П₁, <span class="f">1[0]10110</span> и <span class="f">1[0]11010</span>. В каждом случае выпишите проверяемую тройку.</p>
+<div class="ans">
+<p>В первом случае читаем 0 под головкой и следующие 1 и 0. Получили 010, поэтому запускаем П₂. Справа остаётся хвост 110, он при проверке не участвует.</p>
+<p>Во втором случае читаем 0, 1, 1. Получили 011, поэтому запускаем П₃. В самом конце записи тоже встречается 010, но проверка начинается там, где П₁ оставила головку.</p>
+</div>
+<div class="sym"><span class="sym-i"><b>[0]</b> начало проверяемого участка</span></div>
+</div>
+</section>
+<footer>Д. Е. Пальчунов. Математическая логика и теория алгоритмов. Ч. 1. НГУ, ФИТ, 2016. Глава 8, стр. 81–85. Программа А взята со стр. 85. Команды для Б⁺ и S составлены для занятия по описанию этих машин в пособии.
+<p style="margin-top:12px"><a class="btnlink" href="seminar-6.html">К шестому семинару</a></p></footer></div>
+<script>
+(function(){
+  "use strict";
+  var LS_KEY = "sem7-answers-hidden";
+  var ansBtn = document.getElementById("ans");
+  var hidden = false;
+  try { hidden = localStorage.getItem(LS_KEY) === "1"; } catch(e){}
+
+  function applyAnswers(){
+    var list = document.querySelectorAll(".ans, [data-reveal]");
+    for (var i=0;i<list.length;i++){ list[i].hidden = hidden; }
+    ansBtn.setAttribute("aria-pressed", hidden ? "true" : "false");
+    ansBtn.textContent = hidden ? "Показать разборы" : "Скрыть разборы";
+  }
+  ansBtn.addEventListener("click", function(){
+    hidden = !hidden;
+    try { localStorage.setItem(LS_KEY, hidden ? "1" : "0"); } catch(e){}
+    applyAnswers();
+  });
+  applyAnswers();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll("#rail a"));
+  var tEl = document.getElementById("t");
+  var stateEl = document.getElementById("tstate");
+  var nowEl = document.getElementById("now");
+  var goBtn = document.getElementById("go");
+  var rsBtn = document.getElementById("rs");
+  var started = null, accrued = 0, tick = null;
+
+  function elapsedMs(){ return accrued + (started ? Date.now() - started : 0); }
+
+  function pad(n){ return (n<10?"0":"") + n; }
+
+  function render(){
+    var ms = elapsedMs();
+    var total = Math.floor(ms/1000);
+    var m = Math.floor(total/60), s = total%60;
+    tEl.textContent = pad(m) + ":" + pad(s);
+    var live = null;
+    for (var i=0;i<links.length;i++){
+      var a = links[i];
+      var st = +a.dataset.start, en = +a.dataset.end;
+      a.classList.remove("live","done");
+      if (started || accrued){
+        if (m >= en) a.classList.add("done");
+        else if (m >= st) { a.classList.add("live"); live = a; }
+      }
+    }
+    if (live){
+      nowEl.textContent = "сейчас: " + live.textContent.replace(/^\d+-\d+/, "").trim() +
+        "  ·  до конца блока " + (+live.dataset.end - m) + " мин";
+    } else if (started || accrued){
+      nowEl.textContent = m >= 90 ? "пара окончена" : "";
+    } else {
+      nowEl.textContent = "";
+    }
+  }
+
+  goBtn.addEventListener("click", function(){
+    if (started){
+      accrued = elapsedMs(); started = null;
+      clearInterval(tick); tick = null;
+      goBtn.textContent = "Продолжить";
+      stateEl.textContent = "пауза";
+    } else {
+      started = Date.now();
+      tick = setInterval(render, 1000);
+      goBtn.textContent = "Пауза";
+      stateEl.textContent = "идёт пара";
+    }
+    render();
+  });
+
+  rsBtn.addEventListener("click", function(){
+    started = null; accrued = 0;
+    if (tick){ clearInterval(tick); tick = null; }
+    goBtn.textContent = "Старт";
+    stateEl.textContent = "пара не начата";
+    render();
+  });
+
+  render();
+})();
+
+(function(){
+  "use strict";
+  var KEY = "sem7-theme";
+  var btn = document.getElementById("theme");
+  if(!btn) return;
+  var cur = null;
+  try { cur = localStorage.getItem(KEY) || null; } catch(e){}
+  function apply(v){
+    if (v) document.documentElement.setAttribute("data-theme", v);
+    else document.documentElement.removeAttribute("data-theme");
+    btn.textContent = v === "dark" ? "Тёмная тема"
+                    : v === "light" ? "Светлая тема"
+                    : "Тема: как в системе";
+  }
+  apply(cur);
+  btn.addEventListener("click", function(){
+    cur = cur === null ? "light" : cur === "light" ? "dark" : null;
+    try { if (cur) localStorage.setItem(KEY, cur); else localStorage.removeItem(KEY); } catch(e){}
+    apply(cur);
+  });
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const program = byId('machine-program');
+  const input = byId('machine-input');
+  const scanRules = [...byId('scan-rules').tBodies[0].rows].map(row =>
+    row.cells[0].textContent + ' → ' + row.cells[1].textContent
+  );
+  const programs = {
+    add: {
+      initial: 2,
+      count: 6,
+      label: 'Число n',
+      tape: n => '0' + '1'.repeat(n + 1) + '00',
+      rules: byId('successor-rules').textContent.trim().split('\n')
+    },
+    scan: {
+      initial: 1,
+      count: 6,
+      label: 'Число n',
+      tape: n => '0' + '1'.repeat(n + 1) + '0',
+      rules: scanRules
+    },
+    transfer: {
+      initial: 3,
+      count: 6,
+      label: 'Длина блока x',
+      tape: x => '00' + '1'.repeat(x) + '0',
+      rules: byId('transfer-rules').textContent.trim().split('\n')
+    }
+  };
+
+  function runMachine(machine, value) {
+    const tape = [...machine.tape(value)];
+    const frames = [];
+    let state = 'q₁';
+    let head = 0;
+    let last = 'Старт. Головка на первом нуле.';
+    while (state !== 'q₀') {
+      const symbol = tape[head];
+      const index = machine.rules.findIndex(rule => rule.startsWith(state + ' ' + symbol + ' → '));
+      if (index < 0 || frames.length >= 100) {
+        throw new Error('Проверьте программу и начальную ленту.');
+      }
+      const rule = machine.rules[index];
+      const [next, write, move] = rule.split(' → ')[1].split(' ');
+      frames.push({ state, head, tape: tape.join(''), last, index });
+      const action = write === symbol ? 'оставили ' + symbol : 'заменили ' + symbol + ' на ' + write;
+      const direction = {R: 'вправо', L: 'влево', '∅': 'без сдвига'}[move];
+      last = 'В клетке ' + head + ' ' + action + '. ' + rule + ' (' + direction + ').';
+      tape[head] = write;
+      head += {R: 1, L: -1, '∅': 0}[move];
+      state = next;
+    }
+    frames.push({ state, head, tape: tape.join(''), last, index: -1 });
+    return frames;
+  }
+
+  function answersHidden() {
+    return byId('ans').getAttribute('aria-pressed') === 'true';
+  }
+
+  let frames;
+  let step;
+  function showStep(number) {
+    step = number;
+    const frame = frames[step];
+    const machine = programs[program.value];
+    const track = byId('tape-track');
+    track.replaceChildren();
+    for (let i = 0; i < frame.tape.length; i++) {
+      const cell = document.createElement('span');
+      cell.textContent = frame.tape[i];
+      cell.dataset.position = i;
+      if (i === frame.head) cell.className = 'reading';
+      if (step > 0 && frame.tape[i] !== frames[step - 1].tape[i]) cell.classList.add('changed');
+      track.append(cell);
+    }
+    byId('step-label').textContent = 'Такт ' + step;
+    byId('state-label').textContent = 'Состояние ' + frame.state;
+    byId('head-label').textContent = 'Клетка ' + frame.head;
+    byId('tape-text').textContent = frame.tape.slice(0, frame.head) + '[' + frame.tape[frame.head] + ']' + frame.tape.slice(frame.head + 1);
+    byId('machine-last').textContent = frame.last;
+    let message;
+    if (frame.index === -1) {
+      message = 'Стоп. Такт ' + step + '. ';
+      if (program.value === 'add') {
+        const ones = frame.tape.match(/1/g).length;
+        message += 'Считаем единицы и вычитаем одну. Ответ ' + ones + ' − 1 = ' + (ones - 1) + '.';
+      } else if (program.value === 'scan') {
+        message += 'Головка на нуле сразу после блока.';
+      } else {
+        message += 'Блок единиц сдвинут на клетку влево.';
+      }
+    } else {
+      message = 'Сейчас ' + frame.state + ', читаем ' + frame.tape[frame.head] + '. ';
+      message += answersHidden() ? 'Какую команду выберете?' : 'Следующая команда ' + machine.rules[frame.index] + '.';
+    }
+    byId('machine-next').textContent = message;
+    byId('machine-back').disabled = step === 0;
+    byId('machine-reset').disabled = step === 0;
+    byId('machine-step').disabled = byId('machine-finish').disabled = frame.index === -1;
+    [...byId('machine-rules').children].forEach((item, i) => {
+      if (i === frame.index && !answersHidden()) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    });
+  }
+
+  function start() {
+    frames = runMachine(programs[program.value], Number(input.value));
+    showStep(0);
+  }
+
+  function chooseProgram() {
+    const machine = programs[program.value];
+    byId('input-title').textContent = machine.label;
+    input.replaceChildren();
+    for (let i = 0; i < machine.count; i++) {
+      const number = program.value === 'transfer' ? i + 1 : i;
+      input.add(new Option(String(number), String(number)));
+    }
+    input.value = String(machine.initial);
+    const list = byId('machine-rules');
+    list.replaceChildren();
+    for (const rule of machine.rules) {
+      const item = document.createElement('li');
+      item.textContent = rule;
+      list.append(item);
+    }
+    start();
+  }
+
+  byId('ans').addEventListener('click', () => showStep(step));
+  program.addEventListener('change', chooseProgram);
+  input.addEventListener('change', start);
+  byId('machine-back').addEventListener('click', () => showStep(step - 1));
+  byId('machine-step').addEventListener('click', () => showStep(step + 1));
+  byId('machine-finish').addEventListener('click', () => showStep(frames.length - 1));
+  byId('machine-reset').addEventListener('click', () => showStep(0));
+  chooseProgram();
+  byId('machine').hidden = false;
+})();
+
+</script>
+</body>
+</html>
